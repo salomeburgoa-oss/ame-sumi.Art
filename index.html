@@ -1061,7 +1061,7 @@
           </div>
 
           <!-- PESTAÑA 5: SEGURIDAD -->
-          <div id="admin-tab-security" class="admin-tab-panel hidden">
+          <div id="admin-tab-security" class="admin-tab-panel hidden space-y-5">
             <div class="p-5 rounded-2xl bg-obsidian/70 border border-twilight flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 class="text-sm font-semibold text-lilac">Clave de Administración</h3>
@@ -1080,6 +1080,57 @@
                 </button>
               </form>
             </div>
+
+            <!-- Sincronización en la nube con Firebase -->
+            <div class="p-5 rounded-2xl bg-obsidian/70 border border-violetAccent/35 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-semibold text-lilac">Sincronización en la Nube (Firebase)</h3>
+                  <p class="text-xs text-lavender/65 mt-0.5">
+                    Conecta tu proyecto de Firebase para que los cambios del panel Admin se guarden y sean visibles para todos los visitantes en cualquier dispositivo.
+                  </p>
+                </div>
+                <span id="firebase-status-pill" class="self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-medium bg-void border border-twilight text-lavender/75">
+                  Modo local (sin conectar)
+                </span>
+              </div>
+
+              <div class="space-y-2">
+                <label class="block text-xs text-lavender/80">Configuración de tu app Firebase (JSON o bloque <code>firebaseConfig</code>)</label>
+                <textarea id="admin-firebase-config-input"
+                          rows="5"
+                          placeholder='Pega aquí tu configuración de Firebase, por ejemplo:
+{
+  "apiKey": "AIza...",
+  "authDomain": "tu-proyecto.firebaseapp.com",
+  "projectId": "tu-proyecto",
+  "storageBucket": "tu-proyecto.firebasestorage.app",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'
+                          class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-twilight focus:border-lavender focus:outline-none text-xs font-mono text-lilac placeholder-lavender/30"></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <button type="button"
+                        onclick="handleDisconnectFirebase()"
+                        class="text-xs text-red-300/80 hover:text-red-200 underline">
+                  Desconectar Firebase
+                </button>
+                <div class="flex items-center gap-2">
+                  <button type="button"
+                          onclick="handlePushLocalToCloud()"
+                          class="px-3.5 py-2 rounded-xl bg-twilight hover:bg-twilight/80 text-lilac border border-violetAccent/35 text-xs font-medium transition-colors">
+                    Subir datos actuales a la nube
+                  </button>
+                  <button type="button"
+                          onclick="handleSaveFirebaseConfig()"
+                          class="px-4 py-2 rounded-xl bg-violetAccent hover:bg-violetAccent/90 text-white text-xs font-medium transition-all shadow-glow-purple">
+                    Guardar y conectar Firebase
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -1095,18 +1146,273 @@
   <!-- ============================================================
        7. LÓGICA JAVASCRIPT COMPLETA (NAVEGACIÓN, ESTADO Y PERSISTENCIA)
        ============================================================ -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Exponer utilidades de Firebase al ámbito global para las acciones del panel Admin
+    window.__AME_FIREBASE__ = {
+      initializeApp,
+      getApps,
+      deleteApp,
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    };
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      window.initFirebaseSync && window.initFirebaseSync();
+    } else {
+      window.addEventListener('DOMContentLoaded', () => {
+        window.initFirebaseSync && window.initFirebaseSync();
+      });
+    }
+  </script>
+
   <script>
-    // Claves de almacenamiento en localStorage (v2 con soporte para listas independientes y categorías múltiples)
+    // Claves de almacenamiento en localStorage (v2 con soporte para listas independientes, categorías múltiples y Firebase)
     const STORAGE_KEYS = {
       ARTWORKS: 'amesumi_portfolio_artworks_v2',
       CATEGORIES: 'amesumi_portfolio_categories_v2',
       COMMISSIONS_OPEN: 'amesumi_portfolio_commissions_open_v1',
       ADMIN_PASSWORD: 'amesumi_portfolio_admin_pass_v1',
       COMMISSIONS_DATA: 'amesumi_commissions_page_data_v2',
+      FIREBASE_CONFIG: 'amesumi_firebase_config_v1',
       LEGACY_ARTWORKS: 'amesumi_portfolio_artworks_v1',
       LEGACY_CATEGORIES: 'amesumi_portfolio_categories_v1',
       LEGACY_COMMISSIONS_DATA: 'amesumi_commissions_page_data_v1'
     };
+
+    // Estado de conexión a Firebase Firestore
+    let cloudState = {
+      db: null,
+      auth: null,
+      user: null,
+      unsubscribe: null,
+      isApplyingRemote: false,
+      connected: false
+    };
+
+    const CLOUD_DOC_PATH = ['artifacts', 'ame-sumi-portfolio', 'public', 'data', 'portfolio_state'];
+
+    function parseFirebaseConfigInput(rawText) {
+      if (!rawText || !rawText.trim()) return null;
+      let cleaned = rawText.trim();
+      // Permitir pegar "const firebaseConfig = { ... };" o JSON puro
+      cleaned = cleaned.replace(/^(?:export\s+)?(?:const|let|var)\s+firebaseConfig\s*=\s*/i, '');
+      cleaned = cleaned.replace(/;\s*$/, '');
+      // Convertir claves sin comillas y comillas simples a JSON válido si hace falta
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        const jsonLike = cleaned
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'([^']*)'/g, '"$1"')
+          .replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(jsonLike);
+      }
+    }
+
+    function getActiveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        } catch (e) {
+          console.error('Configuración global de Firebase inválida:', e);
+        }
+      }
+      const saved = localStorage.getItem(STORAGE_KEYS.FIREBASE_CONFIG);
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {
+          console.error('Configuración guardada de Firebase inválida:', e);
+        }
+      }
+      return null;
+    }
+
+    function updateFirebaseStatusUI(statusText, isConnected) {
+      const pill = document.getElementById('firebase-status-pill');
+      if (!pill) return;
+      pill.textContent = statusText;
+      if (isConnected) {
+        pill.className = 'self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-medium bg-purple-950/80 border border-purple-500/50 text-lilac';
+      } else {
+        pill.className = 'self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-medium bg-void border border-twilight text-lavender/75';
+      }
+    }
+
+    async function initFirebaseSync() {
+      const fb = window.__AME_FIREBASE__;
+      if (!fb) return;
+
+      const config = getActiveFirebaseConfig();
+      if (!config || !config.apiKey || !config.projectId) {
+        cloudState.connected = false;
+        updateFirebaseStatusUI('Modo local (sin conectar)', false);
+        return;
+      }
+
+      try {
+        if (cloudState.unsubscribe) {
+          cloudState.unsubscribe();
+          cloudState.unsubscribe = null;
+        }
+
+        const existingApps = fb.getApps();
+        const app = existingApps.length > 0
+          ? existingApps[0]
+          : fb.initializeApp(config);
+
+        const auth = fb.getAuth(app);
+        const db = fb.getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await fb.signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await fb.signInAnonymously(auth);
+        }
+
+        cloudState.db = db;
+        cloudState.auth = auth;
+        cloudState.user = auth.currentUser;
+        cloudState.connected = true;
+
+        if (!cloudState.user) {
+          updateFirebaseStatusUI('Error de autenticación', false);
+          return;
+        }
+
+        updateFirebaseStatusUI('Conectado en la nube', true);
+
+        const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
+        cloudState.unsubscribe = fb.onSnapshot(
+          docRef,
+          (snap) => {
+            if (!snap.exists()) return;
+            const remote = snap.data();
+            cloudState.isApplyingRemote = true;
+            try {
+              if (Array.isArray(remote.categories) && remote.categories.length > 0) {
+                appState.categories = remote.categories;
+                localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(appState.categories));
+              }
+              if (Array.isArray(remote.artworks)) {
+                appState.artworks = remote.artworks.map(normalizeArtwork);
+                localStorage.setItem(STORAGE_KEYS.ARTWORKS, JSON.stringify(appState.artworks));
+              }
+              if (typeof remote.commissionsOpen === 'boolean') {
+                appState.commissionsOpen = remote.commissionsOpen;
+                localStorage.setItem(STORAGE_KEYS.COMMISSIONS_OPEN, JSON.stringify(appState.commissionsOpen));
+              }
+              if (remote.commissionsData) {
+                appState.commissionsData = normalizeCommissionsData(remote.commissionsData);
+                localStorage.setItem(STORAGE_KEYS.COMMISSIONS_DATA, JSON.stringify(appState.commissionsData));
+              }
+              if (remote.adminPassword && typeof remote.adminPassword === 'string') {
+                appState.adminPassword = remote.adminPassword;
+                localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, appState.adminPassword);
+              }
+
+              renderCommissionStatus();
+              renderCategoryFilters();
+              renderGallery();
+              renderCommissionsPage();
+
+              if (appState.isAdminAuthenticated) {
+                renderAdminCategories();
+                renderAdminArtworksList();
+                populateAdminCommissionsForms();
+              }
+            } finally {
+              cloudState.isApplyingRemote = false;
+            }
+          },
+          (error) => {
+            console.error('Error escuchando cambios en Firebase:', error);
+            updateFirebaseStatusUI('Error de lectura en nube', false);
+          }
+        );
+      } catch (err) {
+        console.error('Error al inicializar Firebase:', err);
+        cloudState.connected = false;
+        updateFirebaseStatusUI('Error al conectar', false);
+      }
+    }
+
+    window.initFirebaseSync = initFirebaseSync;
+
+    async function syncStateToFirebase() {
+      if (cloudState.isApplyingRemote) return;
+      const fb = window.__AME_FIREBASE__;
+      if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) return;
+
+      try {
+        const docRef = fb.doc(cloudState.db, ...CLOUD_DOC_PATH);
+        await fb.setDoc(docRef, {
+          categories: appState.categories,
+          artworks: appState.artworks,
+          commissionsOpen: appState.commissionsOpen,
+          commissionsData: appState.commissionsData,
+          adminPassword: appState.adminPassword,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.error('Error guardando en Firebase:', err);
+        showToast('Guardado local hecho, pero hubo un error al sincronizar con la nube.', 'error');
+      }
+    }
+
+    async function handleSaveFirebaseConfig() {
+      const textarea = document.getElementById('admin-firebase-config-input');
+      if (!textarea) return;
+      try {
+        const parsed = parseFirebaseConfigInput(textarea.value);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          showToast('Verifica que la configuración incluya apiKey y projectId.', 'error');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.FIREBASE_CONFIG, JSON.stringify(parsed));
+        await initFirebaseSync();
+        await syncStateToFirebase();
+        showToast('Firebase conectado y sincronizado', 'success');
+      } catch (err) {
+        showToast('El formato de configuración de Firebase no es válido.', 'error');
+      }
+    }
+
+    async function handlePushLocalToCloud() {
+      if (!cloudState.connected) {
+        await initFirebaseSync();
+      }
+      if (!cloudState.connected) {
+        showToast('Primero guarda una configuración válida de Firebase.', 'error');
+        return;
+      }
+      await syncStateToFirebase();
+      showToast('Datos actuales subidos a la nube', 'success');
+    }
+
+    function handleDisconnectFirebase() {
+      if (cloudState.unsubscribe) {
+        cloudState.unsubscribe();
+        cloudState.unsubscribe = null;
+      }
+      cloudState.connected = false;
+      cloudState.db = null;
+      cloudState.user = null;
+      localStorage.removeItem(STORAGE_KEYS.FIREBASE_CONFIG);
+      const textarea = document.getElementById('admin-firebase-config-input');
+      if (textarea) textarea.value = '';
+      updateFirebaseStatusUI('Modo local (sin conectar)', false);
+      showToast('Firebase desconectado', 'info');
+    }
 
     const MAX_FORMATS_PER_LIST = 3;
 
@@ -1635,6 +1941,7 @@
     function persistArtworks() {
       try {
         localStorage.setItem(STORAGE_KEYS.ARTWORKS, JSON.stringify(appState.artworks));
+        syncStateToFirebase();
       } catch (e) {
         showToast('Error al guardar: el archivo de imagen puede ser demasiado pesado.', 'error');
       }
@@ -1642,15 +1949,18 @@
 
     function persistCategories() {
       localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(appState.categories));
+      syncStateToFirebase();
     }
 
     function persistCommissionStatus() {
       localStorage.setItem(STORAGE_KEYS.COMMISSIONS_OPEN, JSON.stringify(appState.commissionsOpen));
+      syncStateToFirebase();
     }
 
     function persistCommissionsData() {
       try {
         localStorage.setItem(STORAGE_KEYS.COMMISSIONS_DATA, JSON.stringify(appState.commissionsData));
+        syncStateToFirebase();
       } catch (e) {
         showToast('Error al guardar: la imagen puede superar el límite local.', 'error');
       }
@@ -2179,6 +2489,19 @@
       renderAdminCategories();
       renderAdminArtworksList();
       populateAdminCommissionsForms();
+
+      const fbInput = document.getElementById('admin-firebase-config-input');
+      if (fbInput) {
+        const savedFb = localStorage.getItem(STORAGE_KEYS.FIREBASE_CONFIG);
+        if (savedFb && !fbInput.value.trim()) {
+          try {
+            fbInput.value = JSON.stringify(JSON.parse(savedFb), null, 2);
+          } catch (_) {
+            fbInput.value = savedFb;
+          }
+        }
+      }
+
       switchAdminTab(appState.activeAdminTab || 'gallery');
     }
 
@@ -2798,6 +3121,7 @@
 
       appState.adminPassword = newPass;
       localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, newPass);
+      syncStateToFirebase();
       input.value = '';
       showToast('Contraseña de administración actualizada', 'success');
     }
