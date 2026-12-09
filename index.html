@@ -1248,6 +1248,23 @@
       }
     }
 
+    function formatFirebaseError(err) {
+      const code = err && err.code ? err.code : '';
+      if (code === 'auth/admin-restricted-operation' || code === 'auth/operation-not-allowed') {
+        return 'Activa "Anónimo" en Firebase → Seguridad → Authentication → Método de acceso.';
+      }
+      if (code === 'permission-denied') {
+        return 'Permiso denegado en Firestore: revisa la pestaña Reglas de Firestore y publica.';
+      }
+      if (code === 'unavailable' || code === 'failed-precondition') {
+        return 'Firestore no está creado o no responde: crea Firestore Database en modo de prueba.';
+      }
+      if (code === 'auth/api-key-not-valid' || code === 'auth/invalid-api-key') {
+        return 'La apiKey del firebaseConfig no es válida; cópiala de nuevo desde Configuración del proyecto → General.';
+      }
+      return (err && err.message) ? err.message : 'Error desconocido al conectar con Firebase.';
+    }
+
     async function initFirebaseSync() {
       const fb = window.__AME_FIREBASE__;
       if (!fb) return;
@@ -1256,7 +1273,7 @@
       if (!config || !config.apiKey || !config.projectId) {
         cloudState.connected = false;
         updateFirebaseStatusUI('Modo local (sin conectar)', false);
-        return;
+        return { ok: false, reason: 'Falta apiKey o projectId en la configuración.' };
       }
 
       try {
@@ -1286,7 +1303,7 @@
 
         if (!cloudState.user) {
           updateFirebaseStatusUI('Error de autenticación', false);
-          return;
+          return { ok: false, reason: 'No se pudo iniciar sesión anónima en Firebase.' };
         }
 
         updateFirebaseStatusUI('Conectado en la nube', true);
@@ -1337,12 +1354,79 @@
           (error) => {
             console.error('Error escuchando cambios en Firebase:', error);
             updateFirebaseStatusUI('Error de lectura en nube', false);
+            showToast(formatFirebaseError(error), 'error');
           }
         );
+
+        return { ok: true };
       } catch (err) {
         console.error('Error al inicializar Firebase:', err);
         cloudState.connected = false;
         updateFirebaseStatusUI('Error al conectar', false);
+        return { ok: false, reason: formatFirebaseError(err) };
+      }
+    }
+
+    window.initFirebaseSync = initFirebaseSync;
+
+    async function syncStateToFirebase() {
+      if (cloudState.isApplyingRemote) return false;
+      const fb = window.__AME_FIREBASE__;
+      if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) return false;
+
+      try {
+        const docRef = fb.doc(cloudState.db, ...CLOUD_DOC_PATH);
+        await fb.setDoc(docRef, {
+          categories: appState.categories,
+          artworks: appState.artworks,
+          commissionsOpen: appState.commissionsOpen,
+          commissionsData: appState.commissionsData,
+          adminPassword: appState.adminPassword,
+          updatedAt: Date.now()
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error('Error guardando en Firebase:', err);
+        showToast(formatFirebaseError(err), 'error');
+        return false;
+      }
+    }
+
+    async function handleSaveFirebaseConfig() {
+      const textarea = document.getElementById('admin-firebase-config-input');
+      if (!textarea) return;
+      try {
+        const parsed = parseFirebaseConfigInput(textarea.value);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          showToast('Verifica que la configuración incluya apiKey y projectId.', 'error');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.FIREBASE_CONFIG, JSON.stringify(parsed));
+        const initRes = await initFirebaseSync();
+        if (!initRes || !initRes.ok) {
+          showToast((initRes && initRes.reason) || 'Error al conectar con Firebase.', 'error');
+          return;
+        }
+        const savedOk = await syncStateToFirebase();
+        if (savedOk) {
+          showToast('Firebase conectado y sincronizado', 'success');
+        }
+      } catch (err) {
+        showToast('El formato de configuración de Firebase no es válido.', 'error');
+      }
+    }
+
+    async function handlePushLocalToCloud() {
+      if (!cloudState.connected) {
+        const initRes = await initFirebaseSync();
+        if (!initRes || !initRes.ok) {
+          showToast((initRes && initRes.reason) || 'Primero guarda una configuración válida de Firebase.', 'error');
+          return;
+        }
+      }
+      const savedOk = await syncStateToFirebase();
+      if (savedOk) {
+        showToast('Datos actuales subidos a la nube', 'success');
       }
     }
 
