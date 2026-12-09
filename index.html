@@ -1234,7 +1234,17 @@
           console.error('Configuración guardada de Firebase inválida:', e);
         }
       }
-      return null;
+      // Configuración por defecto del proyecto Firebase de Ame Sumi
+      return {
+        apiKey: "AIzaSyCEKb1gLL3VreRDMIbPeoW9vDT-UOmcG-8",
+        authDomain: "ame-sumi-comiciones.firebaseapp.com",
+        databaseURL: "https://ame-sumi-comiciones-default-rtdb.firebaseio.com",
+        projectId: "ame-sumi-comiciones",
+        storageBucket: "ame-sumi-comiciones.firebasestorage.app",
+        messagingSenderId: "510698431836",
+        appId: "1:510698431836:web:bf03faa11f3d764908cd99",
+        measurementId: "G-Y2LFKCLSMH"
+      };
     }
 
     function updateFirebaseStatusUI(statusText, isConnected) {
@@ -1428,59 +1438,6 @@
       if (savedOk) {
         showToast('Datos actuales subidos a la nube', 'success');
       }
-    }
-
-    window.initFirebaseSync = initFirebaseSync;
-
-    async function syncStateToFirebase() {
-      if (cloudState.isApplyingRemote) return;
-      const fb = window.__AME_FIREBASE__;
-      if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) return;
-
-      try {
-        const docRef = fb.doc(cloudState.db, ...CLOUD_DOC_PATH);
-        await fb.setDoc(docRef, {
-          categories: appState.categories,
-          artworks: appState.artworks,
-          commissionsOpen: appState.commissionsOpen,
-          commissionsData: appState.commissionsData,
-          adminPassword: appState.adminPassword,
-          updatedAt: Date.now()
-        }, { merge: true });
-      } catch (err) {
-        console.error('Error guardando en Firebase:', err);
-        showToast('Guardado local hecho, pero hubo un error al sincronizar con la nube.', 'error');
-      }
-    }
-
-    async function handleSaveFirebaseConfig() {
-      const textarea = document.getElementById('admin-firebase-config-input');
-      if (!textarea) return;
-      try {
-        const parsed = parseFirebaseConfigInput(textarea.value);
-        if (!parsed || !parsed.apiKey || !parsed.projectId) {
-          showToast('Verifica que la configuración incluya apiKey y projectId.', 'error');
-          return;
-        }
-        localStorage.setItem(STORAGE_KEYS.FIREBASE_CONFIG, JSON.stringify(parsed));
-        await initFirebaseSync();
-        await syncStateToFirebase();
-        showToast('Firebase conectado y sincronizado', 'success');
-      } catch (err) {
-        showToast('El formato de configuración de Firebase no es válido.', 'error');
-      }
-    }
-
-    async function handlePushLocalToCloud() {
-      if (!cloudState.connected) {
-        await initFirebaseSync();
-      }
-      if (!cloudState.connected) {
-        showToast('Primero guarda una configuración válida de Firebase.', 'error');
-        return;
-      }
-      await syncStateToFirebase();
-      showToast('Datos actuales subidos a la nube', 'success');
     }
 
     function handleDisconnectFirebase() {
@@ -2576,13 +2533,9 @@
 
       const fbInput = document.getElementById('admin-firebase-config-input');
       if (fbInput) {
-        const savedFb = localStorage.getItem(STORAGE_KEYS.FIREBASE_CONFIG);
-        if (savedFb && !fbInput.value.trim()) {
-          try {
-            fbInput.value = JSON.stringify(JSON.parse(savedFb), null, 2);
-          } catch (_) {
-            fbInput.value = savedFb;
-          }
+        const activeCfg = getActiveFirebaseConfig();
+        if (activeCfg && !fbInput.value.trim()) {
+          fbInput.value = JSON.stringify(activeCfg, null, 2);
         }
       }
 
