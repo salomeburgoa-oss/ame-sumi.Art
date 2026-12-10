@@ -347,10 +347,15 @@
         </h1>
         <div class="w-20 h-px bg-gradient-to-r from-transparent via-lavender/60 to-transparent"></div>
 
-        <!-- Estado de carga discreto o reintento ante error de conexión -->
-        <div id="splash-loading-status" class="mt-2 flex items-center gap-2 text-xs text-lavender/75 tracking-wide">
-          <span class="w-3.5 h-3.5 rounded-full border-2 border-lavender/30 border-t-lavender animate-spin"></span>
-          <span id="splash-status-label">Conectando con la nube...</span>
+        <!-- Contador regresivo visible de 1 minuto debajo del nombre -->
+        <div id="splash-countdown-box" class="mt-1 flex flex-col items-center gap-1.5">
+          <span id="splash-countdown-timer"
+                class="font-mono text-lg sm:text-xl font-medium tracking-widest text-lavender px-3.5 py-1 rounded-xl bg-void/85 border border-violetAccent/35">
+            01:00
+          </span>
+          <span id="splash-status-label" class="text-xs text-lavender/75 tracking-wide">
+            Preparando galería...
+          </span>
         </div>
 
         <div id="splash-error-box" class="hidden mt-3 p-3.5 rounded-2xl bg-void/95 border border-red-500/35 max-w-xs space-y-2.5">
@@ -2126,23 +2131,58 @@
 
     const SPLASH_MAX_WAIT_MS = 60000;
     let splashTimeoutId = null;
+    let splashCountdownIntervalId = null;
+    let splashCountdownEndAt = 0;
+
+    function formatCountdownMMSS(remainingMs) {
+      const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function updateSplashCountdownDisplay() {
+      const timerEl = document.getElementById('splash-countdown-timer');
+      if (!timerEl) return;
+      const remaining = Math.max(0, splashCountdownEndAt - Date.now());
+      timerEl.textContent = formatCountdownMMSS(remaining);
+    }
 
     function clearSplashWaitTimeout() {
       if (splashTimeoutId !== null) {
         clearTimeout(splashTimeoutId);
         splashTimeoutId = null;
       }
+      if (splashCountdownIntervalId !== null) {
+        clearInterval(splashCountdownIntervalId);
+        splashCountdownIntervalId = null;
+      }
+    }
+
+    function revealGalleryAfterCountdown() {
+      clearSplashWaitTimeout();
+      clearSplashConnectionError();
+      appState.isInitialCloudLoading = false;
+      renderCategoryFilters();
+      renderGallery();
+      renderCommissionsPage();
+      setSplashScreenVisible(false);
     }
 
     function armSplashWaitTimeout() {
       clearSplashWaitTimeout();
+      splashCountdownEndAt = Date.now() + SPLASH_MAX_WAIT_MS;
+      updateSplashCountdownDisplay();
+
+      splashCountdownIntervalId = setInterval(() => {
+        updateSplashCountdownDisplay();
+        if (Date.now() >= splashCountdownEndAt) {
+          revealGalleryAfterCountdown();
+        }
+      }, 250);
+
       splashTimeoutId = setTimeout(() => {
-        if (!appState.isInitialCloudLoading) return;
-        appState.isInitialCloudLoading = false;
-        renderCategoryFilters();
-        renderGallery();
-        renderCommissionsPage();
-        showSplashConnectionError('La conexión con la nube tardó más de 1 minuto en responder. Puedes reintentar.');
+        revealGalleryAfterCountdown();
       }, SPLASH_MAX_WAIT_MS);
     }
 
@@ -2262,7 +2302,9 @@
         appState.adminPassword = savedPassword || 'amesumi';
 
     function completeSplashWhenReady() {
+      // Mantener la pantalla de bienvenida y el contador hasta que se cumpla 1 minuto
       if (appState.isInitialCloudLoading) return;
+      if (splashCountdownEndAt && Date.now() < splashCountdownEndAt) return;
       clearSplashWaitTimeout();
       clearSplashConnectionError();
       setSplashScreenVisible(false);
@@ -2276,9 +2318,7 @@
       armSplashWaitTimeout();
       const res = await initFirebaseSync();
       if (!res || !res.ok) {
-        clearSplashWaitTimeout();
-        appState.isInitialCloudLoading = false;
-        showSplashConnectionError((res && res.reason) || 'No se pudo conectar con Firebase. Intenta de nuevo.');
+        setSplashStatusText('Cargando en segundo plano...');
       }
     }
 
@@ -2372,19 +2412,26 @@
           } else {
             clearSplashWaitTimeout();
             cloudState.initialDataLoaded = true;
-            appState.isInitialCloudLoading = false;
+            renderCommissionStatus();
+            renderCategoryFilters();
+            renderGallery();
+            renderCommissionsPage();
+            completeSplashWhenReady();
+        if (readResult.status === 'fulfilled' && readResult.value) {
+          const snap = readResult.value;
+          if (snap.exists() && !cloudState.hasPendingLocalChanges) {
+            applyRemoteSnapshotData(snap.data());
+          } else {
+            cloudState.initialDataLoaded = true;
             renderCategoryFilters();
             renderGallery();
             renderCommissionsPage();
             completeSplashWhenReady();
           }
         } else if (readResult.status === 'rejected') {
-          clearSplashWaitTimeout();
           console.warn('Error leyendo estado inicial desde Firestore:', readResult.reason);
           const friendlyErr = formatFirebaseError(readResult.reason);
           updateFirebaseStatusUI('Error de lectura en Firestore', false);
-          appState.isInitialCloudLoading = false;
-          showSplashConnectionError(friendlyErr);
           return { ok: false, reason: friendlyErr };
         }
       }
@@ -2550,22 +2597,17 @@
             const friendlyErr = formatFirebaseError(error);
             updateFirebaseStatusUI('Faltan permisos en Reglas de Firestore', false);
             if (!cloudState.initialDataLoaded) {
-              clearSplashWaitTimeout();
-              appState.isInitialCloudLoading = false;
-              showSplashConnectionError(friendlyErr);
+              setSplashStatusText('Reintentando sincronización...');
             }
           }
         );
 
         return { ok: true };
       } catch (err) {
-        clearSplashWaitTimeout();
         console.error('Error al inicializar Firebase:', err);
         cloudState.connected = false;
         const friendlyErr = formatFirebaseError(err);
         updateFirebaseStatusUI('Error al conectar', false);
-        appState.isInitialCloudLoading = false;
-        showSplashConnectionError(friendlyErr);
         return { ok: false, reason: friendlyErr };
       }
     }
