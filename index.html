@@ -1332,20 +1332,46 @@
           }
         };
 
-        // Lectura pública inmediata antes de esperar auth, para que visitantes nuevos vean tus cambios al instante
-        if (!cloudState.hasPendingLocalChanges && fb.getDoc) {
-          try {
-            const fastSnap = await fb.getDoc(docRef);
-            if (fastSnap.exists()) {
-              applyRemoteSnapshotData(fastSnap.data());
-            } else if (appState.isInitialCloudLoading) {
-              appState.isInitialCloudLoading = false;
-              renderCategoryFilters();
-              renderGallery();
-              renderCommissionsPage();
+        // Listener en tiempo real y lectura pública inmediata sin esperar a signInAnonymously
+        if (!cloudState.hasPendingLocalChanges) {
+          cloudState.unsubscribe = fb.onSnapshot(
+            docRef,
+            (snap) => {
+              if (!snap.exists()) {
+                if (appState.isInitialCloudLoading) {
+                  appState.isInitialCloudLoading = false;
+                  renderCategoryFilters();
+                  renderGallery();
+                  renderCommissionsPage();
+                }
+                return;
+              }
+              if (cloudState.hasPendingLocalChanges || localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1') return;
+              if (Date.now() - cloudState.lastLocalSaveAt < 4000) return;
+              applyRemoteSnapshotData(snap.data());
+            },
+            (error) => {
+              console.warn('Firestore pendiente de reglas de lectura/escritura:', error.code || error.message);
+              if (appState.isInitialCloudLoading) {
+                appState.isInitialCloudLoading = false;
+                renderCategoryFilters();
+                renderGallery();
+                renderCommissionsPage();
+              }
+              updateFirebaseStatusUI('Faltan permisos en Reglas de Firestore', false);
             }
-          } catch (fastErr) {
-            console.warn('Lectura rápida inicial:', fastErr);
+          );
+
+          if (fb.getDoc) {
+            fb.getDoc(docRef)
+              .then((fastSnap) => {
+                if (fastSnap.exists()) {
+                  applyRemoteSnapshotData(fastSnap.data());
+                }
+              })
+              .catch((fastErr) => {
+                console.warn('Lectura rápida inicial:', fastErr);
+              });
           }
         }
 
@@ -1375,22 +1401,6 @@
             showToast('Tus cambios locales se sincronizaron con la nube', 'success');
           }
         }
-
-        cloudState.unsubscribe = fb.onSnapshot(
-          docRef,
-          (snap) => {
-            if (!snap.exists()) return;
-            // Evitar que una lectura retrasada pise una edición local recién hecha en esta sesión
-            if (cloudState.hasPendingLocalChanges || localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1') return;
-            if (Date.now() - cloudState.lastLocalSaveAt < 4000) return;
-            applyRemoteSnapshotData(snap.data());
-          },
-          (error) => {
-            console.warn('Firestore pendiente de reglas de lectura/escritura:', error.code || error.message);
-            updateFirebaseStatusUI('Faltan permisos en Reglas de Firestore', false);
-            showToast(formatFirebaseError(error), 'error');
-          }
-        );
 
         return { ok: true };
       } catch (err) {
