@@ -1153,6 +1153,7 @@
       ADMIN_PASSWORD: 'amesumi_portfolio_admin_pass_v1',
       COMMISSIONS_DATA: 'amesumi_commissions_page_data_v2',
       FIREBASE_CONFIG: 'amesumi_firebase_config_v1',
+      PENDING_SYNC: 'amesumi_pending_cloud_sync_v1',
       LEGACY_ARTWORKS: 'amesumi_portfolio_artworks_v1',
       LEGACY_CATEGORIES: 'amesumi_portfolio_categories_v1',
       LEGACY_COMMISSIONS_DATA: 'amesumi_commissions_page_data_v1'
@@ -1167,7 +1168,7 @@
       isApplyingRemote: false,
       connected: false,
       lastLocalSaveAt: 0,
-      hasPendingLocalChanges: false
+      hasPendingLocalChanges: localStorage.getItem('amesumi_pending_cloud_sync_v1') === '1'
     };
 
     // Ruta de 6 segmentos exigida por Firestore
@@ -1291,7 +1292,10 @@
         updateFirebaseStatusUI('Conectado en la nube', true);
 
         if (cloudState.hasPendingLocalChanges) {
-          await syncStateToFirebase();
+          const synced = await syncStateToFirebase();
+          if (synced) {
+            showToast('Tus cambios locales se sincronizaron con la nube', 'success');
+          }
         }
 
         const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
@@ -1300,7 +1304,7 @@
           (snap) => {
             if (!snap.exists()) return;
             // Evitar que una lectura retrasada desde la nube pise un guardado local reciente o pendiente
-            if (cloudState.hasPendingLocalChanges || (Date.now() - cloudState.lastLocalSaveAt < 6000)) return;
+            if (cloudState.hasPendingLocalChanges || localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1' || (Date.now() - cloudState.lastLocalSaveAt < 8000)) return;
 
             const remote = snap.data();
             cloudState.isApplyingRemote = true;
@@ -1392,6 +1396,9 @@
       if (cloudState.isApplyingRemote) return false;
       cloudState.hasPendingLocalChanges = true;
       cloudState.lastLocalSaveAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEYS.PENDING_SYNC, '1');
+      } catch (_) {}
 
       const fb = window.__AME_FIREBASE__;
       if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) return false;
@@ -1446,6 +1453,9 @@
           updatedAt: Date.now()
         }, { merge: true });
         cloudState.hasPendingLocalChanges = false;
+        try {
+          localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
+        } catch (_) {}
         return true;
       } catch (err) {
         console.error('Error guardando en Firebase:', err);
