@@ -1163,7 +1163,7 @@
       connected: false
     };
 
-    // Ruta de 6 segmentos exigida por Firestore (colección/documento/colección/documento/colección/documento)
+    // Ruta de 6 segmentos exigida por Firestore
     const CLOUD_DOC_PATH = ['artifacts', 'ame-sumi-portfolio', 'public', 'data', 'portfolio_state', 'main'];
 
     function parseFirebaseConfigInput(rawText) {
@@ -1348,13 +1348,29 @@
       if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) return false;
 
       try {
+        // Evitamos arreglos anidados directos y valores undefined que Firestore rechaza
+        const safeCommissionsData = JSON.parse(JSON.stringify({
+          ...appState.commissionsData,
+          priceListsJson: JSON.stringify(appState.commissionsData.priceLists || []),
+          priceLists: (appState.commissionsData.priceLists || []).map(list => ({
+            id: String(list.id || ''),
+            title: String(list.title || ''),
+            subtitle: String(list.subtitle || ''),
+            referenceImage: String(list.referenceImage || ''),
+            formatsJson: JSON.stringify(list.formats || [])
+          }))
+        }));
+
+        const safeArtworks = JSON.parse(JSON.stringify(appState.artworks || []));
+        const safeCategories = JSON.parse(JSON.stringify(appState.categories || []));
+
         const docRef = fb.doc(cloudState.db, ...CLOUD_DOC_PATH);
         await fb.setDoc(docRef, {
-          categories: appState.categories,
-          artworks: appState.artworks,
-          commissionsOpen: appState.commissionsOpen,
-          commissionsData: appState.commissionsData,
-          adminPassword: appState.adminPassword,
+          categories: safeCategories,
+          artworks: safeArtworks,
+          commissionsOpen: Boolean(appState.commissionsOpen),
+          commissionsData: safeCommissionsData,
+          adminPassword: String(appState.adminPassword || 'amesumi'),
           updatedAt: Date.now()
         }, { merge: true });
         return true;
@@ -1806,6 +1822,17 @@
         merged.terms = JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA.terms));
       }
 
+      if (typeof merged.priceListsJson === 'string' && merged.priceListsJson.trim()) {
+        try {
+          const parsedFromJson = JSON.parse(merged.priceListsJson);
+          if (Array.isArray(parsedFromJson)) {
+            merged.priceLists = parsedFromJson;
+          }
+        } catch (e) {
+          console.error('Error leyendo priceListsJson:', e);
+        }
+      }
+
       if (!Array.isArray(merged.priceLists)) {
         if (Array.isArray(merged.pricing)) {
           merged.priceLists = [
@@ -1821,12 +1848,26 @@
           merged.priceLists = JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA.priceLists));
         }
       } else {
-        merged.priceLists = merged.priceLists.map((list, idx) => ({
-          ...list,
-          referenceImage: typeof list.referenceImage === 'string'
-            ? list.referenceImage
-            : (idx === 0 ? legacyRefImg : '')
-        }));
+        merged.priceLists = merged.priceLists.map((list, idx) => {
+          let formats = Array.isArray(list.formats) ? list.formats : [];
+          if ((!formats || formats.length === 0) && typeof list.formatsJson === 'string' && list.formatsJson.trim()) {
+            try {
+              const parsedFormats = JSON.parse(list.formatsJson);
+              if (Array.isArray(parsedFormats)) formats = parsedFormats;
+            } catch (e) {
+              console.error('Error leyendo formatsJson:', e);
+            }
+          }
+          return {
+            id: list.id || ('list-' + idx),
+            title: list.title || '',
+            subtitle: list.subtitle || '',
+            formats,
+            referenceImage: typeof list.referenceImage === 'string'
+              ? list.referenceImage
+              : (idx === 0 ? legacyRefImg : '')
+          };
+        });
       }
 
       if (!Array.isArray(merged.contactSocials)) {
