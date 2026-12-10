@@ -1236,7 +1236,7 @@
         return 'Activa "Anónimo" en Firebase → Seguridad → Authentication → Método de acceso.';
       }
       if (code === 'permission-denied') {
-        return 'Permiso denegado en Firestore: revisa la pestaña Reglas de Firestore y publica.';
+        return 'Permiso denegado en Firestore: ve a Firestore Database → Reglas, permite lectura/escritura en /artifacts/ame-sumi-portfolio/public/data/{document=**} y haz clic en Publicar.';
       }
       if (code === 'unavailable' || code === 'failed-precondition') {
         return 'Firestore no está creado o no responde: crea Firestore Database en modo de prueba.';
