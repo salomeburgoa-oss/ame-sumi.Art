@@ -1116,7 +1116,7 @@
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
     window.__AME_FIREBASE__ = {
@@ -1127,6 +1127,7 @@
       signInWithCustomToken,
       getFirestore,
       doc,
+      getDoc,
       setDoc,
       onSnapshot,
       getStorage,
@@ -1298,51 +1299,67 @@
           }
         }
 
+        const applyRemoteSnapshotData = (remote) => {
+          if (!remote) return;
+          cloudState.isApplyingRemote = true;
+          try {
+            if (Array.isArray(remote.categories) && remote.categories.length > 0) {
+              appState.categories = remote.categories;
+              localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(appState.categories));
+            }
+            if (Array.isArray(remote.artworks)) {
+              appState.artworks = remote.artworks.map(normalizeArtwork);
+              localStorage.setItem(STORAGE_KEYS.ARTWORKS, JSON.stringify(appState.artworks));
+            }
+            if (typeof remote.commissionsOpen === 'boolean') {
+              appState.commissionsOpen = remote.commissionsOpen;
+              localStorage.setItem(STORAGE_KEYS.COMMISSIONS_OPEN, JSON.stringify(appState.commissionsOpen));
+            }
+            if (remote.commissionsData) {
+              appState.commissionsData = normalizeCommissionsData(remote.commissionsData);
+              localStorage.setItem(STORAGE_KEYS.COMMISSIONS_DATA, JSON.stringify(appState.commissionsData));
+            }
+            if (remote.adminPassword && typeof remote.adminPassword === 'string') {
+              appState.adminPassword = remote.adminPassword;
+              localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, appState.adminPassword);
+            }
+
+            renderCommissionStatus();
+            renderCategoryFilters();
+            renderGallery();
+            renderCommissionsPage();
+
+            if (appState.isAdminAuthenticated) {
+              renderAdminCategories();
+              renderAdminArtworksList();
+              populateAdminCommissionsForms();
+            }
+          } finally {
+            cloudState.isApplyingRemote = false;
+          }
+        };
+
         const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
+
+        // Lectura inmediata al entrar (crucial para visitantes nuevos en dispositivos limpios)
+        if (!cloudState.hasPendingLocalChanges && fb.getDoc) {
+          try {
+            const initialSnap = await fb.getDoc(docRef);
+            if (initialSnap.exists()) {
+              applyRemoteSnapshotData(initialSnap.data());
+            }
+          } catch (readErr) {
+            console.warn('Lectura inicial de Firestore:', readErr);
+          }
+        }
+
         cloudState.unsubscribe = fb.onSnapshot(
           docRef,
           (snap) => {
             if (!snap.exists()) return;
             // Evitar que una lectura retrasada desde la nube pise un guardado local reciente o pendiente
             if (cloudState.hasPendingLocalChanges || localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1' || (Date.now() - cloudState.lastLocalSaveAt < 8000)) return;
-
-            const remote = snap.data();
-            cloudState.isApplyingRemote = true;
-            try {
-              if (Array.isArray(remote.categories) && remote.categories.length > 0) {
-                appState.categories = remote.categories;
-                localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(appState.categories));
-              }
-              if (Array.isArray(remote.artworks)) {
-                appState.artworks = remote.artworks.map(normalizeArtwork);
-                localStorage.setItem(STORAGE_KEYS.ARTWORKS, JSON.stringify(appState.artworks));
-              }
-              if (typeof remote.commissionsOpen === 'boolean') {
-                appState.commissionsOpen = remote.commissionsOpen;
-                localStorage.setItem(STORAGE_KEYS.COMMISSIONS_OPEN, JSON.stringify(appState.commissionsOpen));
-              }
-              if (remote.commissionsData) {
-                appState.commissionsData = normalizeCommissionsData(remote.commissionsData);
-                localStorage.setItem(STORAGE_KEYS.COMMISSIONS_DATA, JSON.stringify(appState.commissionsData));
-              }
-              if (remote.adminPassword && typeof remote.adminPassword === 'string') {
-                appState.adminPassword = remote.adminPassword;
-                localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, appState.adminPassword);
-              }
-
-              renderCommissionStatus();
-              renderCategoryFilters();
-              renderGallery();
-              renderCommissionsPage();
-
-              if (appState.isAdminAuthenticated) {
-                renderAdminCategories();
-                renderAdminArtworksList();
-                populateAdminCommissionsForms();
-              }
-            } finally {
-              cloudState.isApplyingRemote = false;
-            }
+            applyRemoteSnapshotData(snap.data());
           },
           (error) => {
             console.error('Error escuchando cambios en Firebase:', error);
@@ -1489,6 +1506,28 @@
     }
 
     async function handlePushLocalToCloud() {
+      // Sincronizar cualquier edición abierta en Admin antes de subir a la nube
+      if (appState.isAdminAuthenticated) {
+        if (typeof syncTermsFromDOM === 'function') syncTermsFromDOM();
+        if (typeof syncPricingListsFromDOM === 'function') syncPricingListsFromDOM();
+        if (typeof syncContactSocialsFromDOM === 'function') syncContactSocialsFromDOM();
+        const willEl = document.getElementById('admin-will-draw-textarea');
+        const wontEl = document.getElementById('admin-wont-draw-textarea');
+        const emailEl = document.getElementById('admin-contact-email-input');
+        const mpEl = document.getElementById('admin-mp-info-input');
+        const ppEl = document.getElementById('admin-paypal-info-input');
+        if (willEl) appState.commissionsData.willDraw = willEl.value.split('\n').map(l => l.trim()).filter(Boolean);
+        if (wontEl) appState.commissionsData.wontDraw = wontEl.value.split('\n').map(l => l.trim()).filter(Boolean);
+        if (emailEl) appState.commissionsData.contactEmail = emailEl.value.trim();
+        if (mpEl && ppEl) {
+          appState.commissionsData.paymentDetails = {
+            mercadoPago: mpEl.value.trim(),
+            paypal: ppEl.value.trim()
+          };
+        }
+        localStorage.setItem(STORAGE_KEYS.COMMISSIONS_DATA, JSON.stringify(appState.commissionsData));
+      }
+
       if (!cloudState.connected) {
         const initRes = await initFirebaseSync();
         if (!initRes || !initRes.ok) {
@@ -1498,7 +1537,7 @@
       }
       const savedOk = await syncStateToFirebase();
       if (savedOk) {
-        showToast('Datos actuales subidos a la nube', 'success');
+        showToast('Todos los cambios se guardaron permanentemente en la nube', 'success');
       }
     }
 
