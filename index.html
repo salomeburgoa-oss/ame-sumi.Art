@@ -224,44 +224,21 @@
       visibility: hidden;
       pointer-events: none;
     }
+    /* Contador flotante independiente que corre por encima de la web */
+    #floating-overlay-timer {
+      position: fixed;
+      top: 4.75rem;
+      right: 1rem;
+      z-index: 55;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #floating-overlay-timer.overlay-timer-hidden {
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+    }
     @keyframes splashTitleAura {
-      0%, 100% {
-        text-shadow: 0 0 16px rgba(214, 188, 250, 0.38),
-                     0 0 34px rgba(168, 85, 247, 0.22);
-        transform: translate3d(0, 0, 0);
-      }
-      50% {
-        text-shadow: 0 0 26px rgba(243, 232, 255, 0.72),
-                     0 0 48px rgba(183, 148, 244, 0.42);
-        transform: translate3d(0, -3px, 0);
-      }
-    }
-    .splash-brand-name {
-      animation: splashTitleAura 2.4s ease-in-out infinite;
-      will-change: transform, text-shadow;
-    }
-    @keyframes splashStarTwinkle {
-      0%, 100% {
-        opacity: 0.28;
-        transform: translate3d(var(--base-x, 0px), var(--base-y, 0px), 0) scale(0.75) rotate(0deg);
-      }
-      50% {
-        opacity: 1;
-        transform: translate3d(calc(var(--base-x, 0px) + var(--drift-x, 0px)), calc(var(--base-y, 0px) + var(--drift-y, 0px)), 0) scale(1.25) rotate(28deg);
-      }
-    }
-    .splash-star {
-      position: absolute;
-      color: #e9d8fd;
-      filter: drop-shadow(0 0 7px rgba(214, 188, 250, 0.85));
-      animation: splashStarTwinkle var(--dur, 2.2s) ease-in-out infinite;
-      animation-delay: var(--delay, 0s);
-      will-change: transform, opacity;
-    }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col selection:bg-violetAccent selection:text-white">
-
+// ... existing code ... -->
   <!-- ============================================================================
        0. PANTALLA DE BIENVENIDA DURANTE LA CARGA INICIAL
        ============================================================================ -->
@@ -320,18 +297,9 @@
 
         <!-- Estado de carga discreto -->
         <div id="splash-countdown-box" class="mt-1 flex flex-col items-center gap-2">
-          <span id="splash-countdown-timer"
-                class="font-mono text-sm sm:text-base font-medium tracking-widest text-lavender px-3.5 py-1 rounded-xl bg-void/85 border border-violetAccent/35">
-            05:00
-          </span>
           <span id="splash-status-label" class="text-xs text-lavender/75 tracking-wide">
-            Preparando galería...
+            Cargando animación de bienvenida...
           </span>
-          <button type="button"
-                  onclick="revealGalleryAfterCountdown()"
-                  class="mt-1 text-[11px] text-lavender/60 hover:text-lilac underline transition-colors">
-            Entrar ahora
-          </button>
         </div>
 
         <div id="splash-error-box" class="hidden mt-3 p-3.5 rounded-2xl bg-void/95 border border-red-500/35 max-w-xs space-y-2.5">
@@ -352,6 +320,17 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Contador flotante por encima de la web hasta llegar a 00:00 -->
+  <div id="floating-overlay-timer"
+       aria-live="off"
+       class="px-3.5 py-2 rounded-2xl bg-void/90 backdrop-blur-md border border-violetAccent/45 shadow-glow-purple flex items-center gap-2.5 select-none">
+    <span class="w-2 h-2 rounded-full bg-lavender animate-pulse"></span>
+    <div class="flex flex-col leading-tight">
+      <span class="text-[10px] uppercase tracking-wider text-lavender/65">Temporizador</span>
+      <span id="overlay-countdown-display" class="font-mono text-sm font-semibold tracking-wider text-lilac">05:00</span>
     </div>
   </div>
 
@@ -1386,7 +1365,6 @@
       if (!splash) return;
       if (visible) {
         splash.classList.remove('splash-hidden');
-        document.body.style.overflow = 'hidden';
       } else {
         splash.classList.add('splash-hidden');
         if (document.getElementById('lightbox-modal')?.classList.contains('hidden') &&
@@ -1402,14 +1380,12 @@
     }
 
     function showSplashConnectionError(message) {
-      const countdownBox = document.getElementById('splash-countdown-box');
-      const errorBox = document.getElementById('splash-error-box');
-      const errorText = document.getElementById('splash-error-text');
-      if (countdownBox) countdownBox.classList.add('hidden');
-      if (errorText) {
-        errorText.textContent = message || 'No se pudo cargar el portfolio desde Firebase.';
+      // No bloquear la web por errores de conexión: mostrar la web y avisar en toast
+      if (typeof appState !== 'undefined') appState.isInitialCloudLoading = false;
+      setSplashScreenVisible(false);
+      if (typeof showToast === 'function') {
+        showToast(message || 'Modo local activo.', 'info');
       }
-      if (errorBox) errorBox.classList.remove('hidden');
     }
 
     function clearSplashConnectionError() {
@@ -1420,182 +1396,87 @@
     }
 
     function completeSplashWhenReady() {
-      // Mantener la pantalla de bienvenida visible durante los 5 minutos completos del contador
-      if (appState.isInitialCloudLoading) return;
-      if (splashCountdownEndAt && Date.now() < splashCountdownEndAt) return;
-      clearSplashWaitTimeout();
-      clearSplashConnectionError();
-      setSplashScreenVisible(false);
-    }
-
-    async function retryInitialCloudLoad() {
-      appState.isInitialCloudLoading = true;
-      setSplashStatusText('Reintentando conexión...');
-      clearSplashConnectionError();
-      setSplashScreenVisible(true);
-      armSplashWaitTimeout();
-      const res = await initFirebaseSync();
-      if (!res || !res.ok) {
-        setSplashStatusText('Cargando en segundo plano...');
-      }
-    }
-    window.retryInitialCloudLoad = retryInitialCloudLoad;
-
-    async function initFirebaseSync() {
-      const fb = window._AME_FIREBASE__;
-      if (!fb) {
-        appState.isInitialCloudLoading = false;
-        completeSplashWhenReady();
-        return { ok: false, reason: 'SDK de Firebase no disponible.' };
-      }
-
-      try {
-        const activeConfig = getActiveFirebaseConfig();
-        const app = fb.getApps().length > 0 ? fb.getApps()[0] : fb.initializeApp(activeConfig);
-        const db = fb.getFirestore(app);
-        const auth = fb.getAuth(app);
-        const storage = fb.getStorage ? fb.getStorage(app, activeConfig?.storageBucket || undefined) : null;
-        const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
-
-        if (cloudState.unsubscribe) {
-          cloudState.unsubscribe();
-          cloudState.unsubscribe = null;
-        }
-
-        const applyRemoteSnapshotData = (remote) => {
-          if (!remote || typeof remote !== 'object') return;
-          cloudState.isApplyingRemote = true;
-          try {
-            if (Array.isArray(remote.categories) && remote.categories.length > 0) {
-              appState.categories = remote.categories;
-              localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(appState.categories));
-            }
-            if (Array.isArray(remote.artworks)) {
-              appState.artworks = remote.artworks.map(normalizeArtwork);
-              localStorage.setItem(STORAGE_KEYS.ARTWORKS, JSON.stringify(appState.artworks));
-            }
-            if (typeof remote.commissionsOpen === 'boolean') {
-              appState.commissionsOpen = remote.commissionsOpen;
-              localStorage.setItem(STORAGE_KEYS.COMMISSIONS_OPEN, JSON.stringify(appState.commissionsOpen));
-            }
-            if (remote.commissionsData) {
-              appState.commissionsData = normalizeCommissionsData(remote.commissionsData);
-              localStorage.setItem(STORAGE_KEYS.COMMISSIONS_DATA, JSON.stringify(appState.commissionsData));
-            }
-            if (remote.adminPassword && typeof remote.adminPassword === 'string') {
-              appState.adminPassword = remote.adminPassword;
-              localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, appState.adminPassword);
-            }
-
-            cloudState.initialDataLoaded = true;
-            appState.isInitialCloudLoading = false;
-            renderCommissionStatus();
-            renderCategoryFilters();
-            renderGallery();
-            renderCommissionsPage();
-            completeSplashWhenReady();
-
-            if (appState.isAdminAuthenticated) {
-              renderAdminCategories();
-              renderAdminArtworksList();
-              populateAdminCommissionsForms();
-            }
-          } finally {
-            cloudState.isApplyingRemote = false;
-          }
-        };
-
-        const readPromise = fb.getDoc ? fb.getDoc(docRef) : Promise.resolve(null);
-        const authPromise = (typeof _initial_auth_token !== 'undefined' && _initial_auth_token)
-          ? fb.signInWithCustomToken(auth, _initial_auth_token)
-          : fb.signInAnonymously(auth);
-
-        setSplashStatusText('Cargando portfolio...');
-        const [readResult, authResult] = await Promise.allSettled([readPromise, authPromise]);
-
-        if (authResult.status === 'fulfilled') {
-          cloudState.user = auth.currentUser;
-          cloudState.connected = Boolean(cloudState.user);
-        } else {
-          console.warn('Autenticación anónima pendiente o rechazada:', authResult.reason);
-        }
-
-        cloudState.db = db;
-        cloudState.auth = auth;
-        cloudState.storage = storage;
-
-        if (readResult.status === 'fulfilled' && readResult.value) {
-          const snap = readResult.value;
-          if (snap.exists() && !cloudState.hasPendingLocalChanges) {
-            applyRemoteSnapshotData(snap.data());
-          } else {
-            cloudState.initialDataLoaded = true;
-            appState.isInitialCloudLoading = false;
-            renderCommissionStatus();
-            renderCategoryFilters();
-            renderGallery();
-            renderCommissionsPage();
-            completeSplashWhenReady();
-          }
-        } else if (readResult.status === 'rejected') {
-          console.warn('Error leyendo estado inicial desde Firestore:', readResult.reason);
-          const friendlyErr = formatFirebaseError(readResult.reason);
-          updateFirebaseStatusUI('Modo local (sin acceso a Firestore)', false);
-          appState.isInitialCloudLoading = false;
-          renderCommissionStatus();
-          renderCategoryFilters();
-          renderGallery();
-          renderCommissionsPage();
-          completeSplashWhenReady();
-          return { ok: false, reason: friendlyErr };
-        }
-
-        if (cloudState.user) {
-          updateFirebaseStatusUI('Conectado en la nube', true);
-          if (cloudState.hasPendingLocalChanges) {
-            await syncStateToFirebase();
-          }
-        }
-
-        cloudState.unsubscribe = fb.onSnapshot(
-          docRef,
-          (snap) => {
-            if (!snap.exists()) {
-              cloudState.initialDataLoaded = true;
-              appState.isInitialCloudLoading = false;
-              completeSplashWhenReady();
-              return;
-            }
-            if (cloudState.hasPendingLocalChanges) return;
-            if (Date.now() - cloudState.lastLocalSaveAt < 2500) return;
-            applyRemoteSnapshotData(snap.data());
-          },
-          (error) => {
-            console.warn('Firestore pendiente de reglas de lectura/escritura:', error.code || error.message);
-            updateFirebaseStatusUI('Modo local (revisar reglas Firestore)', false);
-            if (!cloudState.initialDataLoaded) {
-              appState.isInitialCloudLoading = false;
-              completeSplashWhenReady();
-            }
-          }
-        );
-
-        return { ok: true };
-      } catch (err) {
-        console.error('Error al inicializar Firebase:', err);
-        cloudState.connected = false;
-        const friendlyErr = formatFirebaseError(err);
-        updateFirebaseStatusUI('Modo local', false);
-        appState.isInitialCloudLoading = false;
-        completeSplashWhenReady();
-        return { ok: false, reason: friendlyErr };
-      }
-    }
-    window.initFirebaseSync = initFirebaseSync;
-// ... existing code ... -->
-    // Temporizador de bienvenida de 5 minutos exactos (300000 ms)
-    const SPLASH_MAX_WAIT_MS = 300000;
+      // Mostrar la web de inmediato sin esperar sincronización externa
+      if (typeof appState !== 'undefined') appState.isInitialCloudLoading = false;
+    // Contador flotante por encima de la web hasta llegar a 00:00
     let splashTimeoutId = null;
     let splashCountdownIntervalId = null;
     let splashCountdownEndAt = 0;
+
+    // Reloj autónomo de 5 minutos: inicia solo y corre hasta 00:00 sin depender de nada más
+    (function startAutonomousCountdown() {
+      const FIVE_MINUTES_MS = 5 * 60 * 1000;
+      const targetEndTime = Date.now() + FIVE_MINUTES_MS;
+
+      function renderAutonomousTime() {
+        const displayEl = document.getElementById('overlay-countdown-display');
+        const boxEl = document.getElementById('floating-overlay-timer');
+        const remainingMs = Math.max(0, targetEndTime - Date.now());
+        const totalSeconds = Math.ceil(remainingMs / 1000);
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+
+        if (displayEl) {
+          displayEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        if (remainingMs <= 0) {
+          if (boxEl) boxEl.classList.add('overlay-timer-hidden');
+          clearInterval(autonomousTimerId);
+        }
+      }
+
+      const autonomousTimerId = setInterval(renderAutonomousTime, 250);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderAutonomousTime, { once: true });
+      } else {
+        renderAutonomousTime();
+      }
+    })();
+
+    function formatCountdownMMSS(remainingMs) {
+      const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function updateSplashCountdownDisplay() {
+      // Gestionado de forma autónoma por startAutonomousCountdown
+    }
+
+    function clearSplashWaitTimeout() {
+      if (splashTimeoutId !== null) {
+        clearTimeout(splashTimeoutId);
+        splashTimeoutId = null;
+      }
+    }
+
+    function stopOverlayCountdownInterval() {
+      if (splashCountdownIntervalId !== null) {
+        clearInterval(splashCountdownIntervalId);
+        splashCountdownIntervalId = null;
+      }
+    }
+
+    function revealGalleryAfterCountdown() {
+      clearSplashWaitTimeout();
+      clearSplashConnectionError();
+      appState.isInitialCloudLoading = false;
+      renderCategoryFilters();
+      renderGallery();
+      renderCommissionsPage();
+      setSplashScreenVisible(false);
+    }
+
+    function startIndependentOverlayTimer() {
+      // El contador autónomo ya inicia al cargar el script y no se reinicia ni detiene por otros procesos
+    }
+
+    function armSplashWaitTimeout() {
+      clearSplashWaitTimeout();
+      splashTimeoutId = setTimeout(() => {
+        revealGalleryAfterCountdown();
+      }, SPLASH_MAX_WAIT_MS);
+    }
 // ... existing code ... -->
