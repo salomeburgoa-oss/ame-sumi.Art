@@ -1169,7 +1169,7 @@
       isApplyingRemote: false,
       connected: false,
       lastLocalSaveAt: 0,
-      hasPendingLocalChanges: localStorage.getItem('amesumi_pending_cloud_sync_v1') === '1'
+      hasPendingLocalChanges: false
     };
 
     // Ruta de 6 segmentos exigida por Firestore
@@ -1179,16 +1179,10 @@
       if (cloudState.isApplyingRemote) return;
       cloudState.hasPendingLocalChanges = true;
       cloudState.lastLocalSaveAt = Date.now();
-      try {
-        localStorage.setItem(STORAGE_KEYS.PENDING_SYNC, '1');
-      } catch (_) {}
     }
 
     function clearLocalChangesPending() {
       cloudState.hasPendingLocalChanges = false;
-      try {
-        localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
-      } catch (_) {}
     }
 
     function getActiveFirebaseConfig() {
@@ -1332,49 +1326,6 @@
           }
         };
 
-        // Listener en tiempo real y lectura pública inmediata sin esperar a signInAnonymously
-        if (!cloudState.hasPendingLocalChanges) {
-          cloudState.unsubscribe = fb.onSnapshot(
-            docRef,
-            (snap) => {
-              if (!snap.exists()) {
-                if (appState.isInitialCloudLoading) {
-                  appState.isInitialCloudLoading = false;
-                  renderCategoryFilters();
-                  renderGallery();
-                  renderCommissionsPage();
-                }
-                return;
-              }
-              if (cloudState.hasPendingLocalChanges || localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1') return;
-              if (Date.now() - cloudState.lastLocalSaveAt < 4000) return;
-              applyRemoteSnapshotData(snap.data());
-            },
-            (error) => {
-              console.warn('Firestore pendiente de reglas de lectura/escritura:', error.code || error.message);
-              if (appState.isInitialCloudLoading) {
-                appState.isInitialCloudLoading = false;
-                renderCategoryFilters();
-                renderGallery();
-                renderCommissionsPage();
-              }
-              updateFirebaseStatusUI('Faltan permisos en Reglas de Firestore', false);
-            }
-          );
-
-          if (fb.getDoc) {
-            fb.getDoc(docRef)
-              .then((fastSnap) => {
-                if (fastSnap.exists()) {
-                  applyRemoteSnapshotData(fastSnap.data());
-                }
-              })
-              .catch((fastErr) => {
-                console.warn('Lectura rápida inicial:', fastErr);
-              });
-          }
-        }
-
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await fb.signInWithCustomToken(auth, __initial_auth_token);
         } else {
@@ -1394,13 +1345,51 @@
 
         updateFirebaseStatusUI('Conectado en la nube', true);
 
-        // Si el administrador tiene cambios locales reales pendientes de subir, subirlos primero
         if (cloudState.hasPendingLocalChanges) {
-          const synced = await syncStateToFirebase();
-          if (synced) {
-            showToast('Tus cambios locales se sincronizaron con la nube', 'success');
+          await syncStateToFirebase();
+        }
+
+        if (fb.getDoc) {
+          try {
+            const snap = await fb.getDoc(docRef);
+            if (snap.exists() && !cloudState.hasPendingLocalChanges) {
+              applyRemoteSnapshotData(snap.data());
+            } else if (appState.isInitialCloudLoading) {
+              appState.isInitialCloudLoading = false;
+              renderCategoryFilters();
+              renderGallery();
+              renderCommissionsPage();
+            }
+          } catch (getErr) {
+            console.warn('Error leyendo estado inicial desde Firestore:', getErr);
+            if (appState.isInitialCloudLoading) {
+              appState.isInitialCloudLoading = false;
+              renderCategoryFilters();
+              renderGallery();
+              renderCommissionsPage();
+            }
           }
         }
+
+        cloudState.unsubscribe = fb.onSnapshot(
+          docRef,
+          (snap) => {
+            if (!snap.exists()) return;
+            if (cloudState.hasPendingLocalChanges) return;
+            if (Date.now() - cloudState.lastLocalSaveAt < 3000) return;
+            applyRemoteSnapshotData(snap.data());
+          },
+          (error) => {
+            console.warn('Firestore pendiente de reglas de lectura/escritura:', error.code || error.message);
+            if (appState.isInitialCloudLoading) {
+              appState.isInitialCloudLoading = false;
+              renderCategoryFilters();
+              renderGallery();
+              renderCommissionsPage();
+            }
+            updateFirebaseStatusUI('Faltan permisos en Reglas de Firestore', false);
+          }
+        );
 
         return { ok: true };
       } catch (err) {
@@ -1509,14 +1498,6 @@
 
         // Guardar reemplazando el documento completo para que eliminaciones y cambios queden permanentes
         await fb.setDoc(docRef, payload);
-
-        // Confirmar lectura real desde Firestore para asegurar persistencia permanente
-        if (fb.getDoc) {
-          const verifySnap = await fb.getDoc(docRef);
-          if (!verifySnap.exists()) {
-            throw new Error('Firestore no confirmó el guardado permanente del documento.');
-          }
-        }
 
         clearLocalChangesPending();
         cloudState.lastLocalSaveAt = Date.now();
