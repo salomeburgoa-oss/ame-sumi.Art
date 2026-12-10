@@ -217,9 +217,155 @@
     .page-view-animate {
       animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+
+    /* ============================================================
+       PANTALLA DE BIENVENIDA ANIMADA («Ame sumi Art»)
+       ============================================================ */
+    #welcome-splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle at 50% 45%, rgba(85, 60, 154, 0.24) 0%, rgba(18, 16, 26, 0.98) 52%, #09080d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      visibility: visible;
+      contain: strict;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #welcome-splash-screen.splash-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @keyframes splashTitleAura {
+      0%, 100% {
+        text-shadow: 0 0 16px rgba(214, 188, 250, 0.38),
+                     0 0 34px rgba(168, 85, 247, 0.22);
+        transform: translate3d(0, 0, 0);
+      }
+      50% {
+        text-shadow: 0 0 26px rgba(243, 232, 255, 0.72),
+                     0 0 48px rgba(183, 148, 244, 0.42);
+        transform: translate3d(0, -3px, 0);
+      }
+    }
+
+    .splash-brand-name {
+      animation: splashTitleAura 2.4s ease-in-out infinite;
+      will-change: transform, text-shadow;
+    }
+
+    @keyframes splashStarTwinkle {
+      0%, 100% {
+        opacity: 0.28;
+        transform: translate3d(var(--base-x, 0px), var(--base-y, 0px), 0) scale(0.75) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: translate3d(calc(var(--base-x, 0px) + var(--drift-x, 0px)), calc(var(--base-y, 0px) + var(--drift-y, 0px)), 0) scale(1.25) rotate(28deg);
+      }
+    }
+
+    .splash-star {
+      position: absolute;
+      color: #e9d8fd;
+      filter: drop-shadow(0 0 7px rgba(214, 188, 250, 0.85));
+      animation: splashStarTwinkle var(--dur, 2.2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      will-change: transform, opacity;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-violetAccent selection:text-white">
+
+  <!-- ============================================================
+       0. PANTALLA DE BIENVENIDA DURANTE LA CARGA DE FIREBASE
+       ============================================================ -->
+  <div id="welcome-splash-screen" aria-live="polite" aria-label="Cargando portfolio de Ame sumi Art">
+    <div class="relative flex flex-col items-center justify-center px-6 py-12 text-center select-none max-w-xl w-full">
+      <!-- Halo sutil detrás del nombre -->
+      <div class="w-56 h-56 sm:w-72 sm:h-72 rounded-full bg-violetAccent/15 blur-3xl pointer-events-none absolute"></div>
+
+      <!-- Pequeñas estrellas luminosas iluminando alrededor del nombre -->
+      <svg class="splash-star w-4 h-4 sm:w-5 sm:h-5"
+           style="--base-x: -112px; --base-y: -34px; --drift-x: -5px; --drift-y: -6px; --dur: 3.1s; --delay: 0s;"
+           viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+      </svg>
+
+      <svg class="splash-star w-3 h-3 sm:w-3.5 sm:h-3.5 text-lavender"
+           style="--base-x: -78px; --base-y: -64px; --drift-x: 4px; --drift-y: -5px; --dur: 3.7s; --delay: 0.7s;"
+           viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+      </svg>
+
+      <svg class="splash-star w-4 h-4 sm:w-5 sm:h-5"
+           style="--base-x: 114px; --base-y: -30px; --drift-x: 6px; --drift-y: -5px; --dur: 3.4s; --delay: 0.4s;"
+           viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+      </svg>
+
+      <svg class="splash-star w-3 h-3 sm:w-3.5 sm:h-3.5 text-purple-200"
+           style="--base-x: 84px; --base-y: -62px; --drift-x: -4px; --drift-y: -6px; --dur: 4.1s; --delay: 1.1s;"
+           viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+      </svg>
+
+      <svg class="splash-star w-3 h-3 sm:w-4 sm:h-4 text-lavender"
+           style="--base-x: -96px; --base-y: 34px; --drift-x: -5px; --drift-y: 5px; --dur: 3.6s; --delay: 0.9s;"
+           viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+      </svg>
+
+      <svg class="splash-star w-4 h-4 sm:w-4.5 sm:h-4.5"
+           style="--base-x: 98px; --base-y: 36px; --drift-x: 5px; --drift-y: 5px; --dur: 3.3s; --delay: 0.25s;"
+           viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
+      </svg>
+
+      <span class="splash-star w-1.5 h-1.5 rounded-full bg-lilac"
+            style="--base-x: -132px; --base-y: 4px; --drift-x: -4px; --drift-y: -3px; --dur: 2.8s; --delay: 0.5s;"
+            aria-hidden="true"></span>
+
+      <span class="splash-star w-1.5 h-1.5 rounded-full bg-purple-200"
+            style="--base-x: 132px; --base-y: 6px; --drift-x: 4px; --drift-y: -3px; --dur: 3.0s; --delay: 1.2s;"
+            aria-hidden="true"></span>
+
+      <span class="splash-star w-1 h-1 rounded-full bg-white"
+            style="--base-x: 0px; --base-y: -58px; --drift-x: 0px; --drift-y: -5px; --dur: 2.9s; --delay: 0.15s;"
+            aria-hidden="true"></span>
+
+      <!-- Nombre principal centrado -->
+      <div class="relative z-10 flex flex-col items-center gap-3">
+        <h1 class="splash-brand-name font-serif text-4xl sm:text-6xl font-semibold tracking-wide text-lilac">
+          Ame sumi Art
+        </h1>
+        <div class="w-20 h-px bg-gradient-to-r from-transparent via-lavender/60 to-transparent"></div>
+
+        <!-- Estado de carga discreto o reintento ante error de conexión -->
+        <div id="splash-loading-status" class="mt-2 flex items-center gap-2 text-xs text-lavender/75 tracking-wide">
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-lavender/30 border-t-lavender animate-spin"></span>
+          <span id="splash-status-label">Conectando con la nube...</span>
+        </div>
+
+        <div id="splash-error-box" class="hidden mt-3 p-3.5 rounded-2xl bg-void/95 border border-red-500/35 max-w-xs space-y-2.5">
+          <p id="splash-error-text" class="text-xs text-red-200/90 leading-relaxed">
+            No se pudo conectar con la nube para cargar el portfolio.
+          </p>
+          <button type="button"
+                  onclick="retryInitialCloudLoad()"
+                  class="px-4 py-1.5 rounded-xl bg-twilight hover:bg-violetAccent text-lilac hover:text-white border border-violetAccent/40 text-xs font-medium transition-all">
+            Reintentar conexión
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ============================================================
        1. BARRA DE NAVEGACIÓN SUPERIOR (Dinámica según vista activa)
@@ -1169,7 +1315,8 @@
       isApplyingRemote: false,
       connected: false,
       lastLocalSaveAt: 0,
-      hasPendingLocalChanges: false
+      hasPendingLocalChanges: false,
+      initialDataLoaded: false
     };
 
     // Ruta de 6 segmentos exigida por Firestore
@@ -1240,50 +1387,75 @@
       }
     }
 
-    function formatFirebaseError(err) {
-      const code = err && err.code ? err.code : '';
-      if (code === 'auth/admin-restricted-operation' || code === 'auth/operation-not-allowed') {
-        return 'Activa "Anónimo" en Firebase → Seguridad → Authentication → Método de acceso.';
+    function setSplashScreenVisible(visible) {
+      const splash = document.getElementById('welcome-splash-screen');
+      if (!splash) return;
+      if (visible) {
+        splash.classList.remove('splash-hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        splash.classList.add('splash-hidden');
+        if (document.getElementById('lightbox-modal')?.classList.contains('hidden') &&
+            document.getElementById('admin-modal')?.classList.contains('hidden')) {
+          document.body.style.overflow = '';
+        }
       }
-      if (code === 'permission-denied') {
-        return 'Permiso denegado en Firestore: abre Firebase Console → Firestore Database → Reglas, pega allow read: if true; allow write: if request.auth != null; y haz clic en Publicar.';
-      }
-      if (code === 'unavailable' || code === 'failed-precondition') {
-        return 'Firestore no está creado o no responde: crea Firestore Database en modo de prueba.';
-      }
-      if (code === 'auth/api-key-not-valid' || code === 'auth/invalid-api-key') {
-        return 'La apiKey del firebaseConfig no es válida; cópiala de nuevo desde Configuración del proyecto → General.';
-      }
-      return (err && err.message) ? err.message : 'Error desconocido al conectar con Firebase.';
     }
 
-    async function initFirebaseSync() {
-      const fb = window.__AME_FIREBASE__;
-      if (!fb) return;
+    function setSplashStatusText(text) {
+      const label = document.getElementById('splash-status-label');
+      if (label && text) label.textContent = text;
+    }
 
-      const config = getActiveFirebaseConfig();
-      if (!config || !config.apiKey || !config.projectId) {
-        cloudState.connected = false;
-        updateFirebaseStatusUI('Modo local (sin conectar)', false);
-        return { ok: false, reason: 'Falta apiKey o projectId en la configuración.' };
+    function showSplashConnectionError(message) {
+      const statusEl = document.getElementById('splash-loading-status');
+      const errorBox = document.getElementById('splash-error-box');
+      const errorText = document.getElementById('splash-error-text');
+      setSplashScreenVisible(true);
+      if (statusEl) statusEl.classList.add('hidden');
+      if (errorText) {
+        errorText.textContent = message || 'No se pudo cargar el portfolio desde Firebase. Verifica la conexión o las reglas de Firestore.';
       }
+      if (errorBox) errorBox.classList.remove('hidden');
+    }
 
-      try {
+    function clearSplashConnectionError() {
+      const statusEl = document.getElementById('splash-loading-status');
+      const errorBox = document.getElementById('splash-error-box');
+      if (errorBox) errorBox.classList.add('hidden');
+      if (statusEl) statusEl.classList.remove('hidden');
+    }
+
+    function completeSplashWhenReady() {
+      if (appState.isInitialCloudLoading) return;
+      clearSplashConnectionError();
+      setSplashScreenVisible(false);
+    }
+
+    async function retryInitialCloudLoad() {
+      appState.isInitialCloudLoading = true;
+      setSplashStatusText('Reintentando conexión...');
+      clearSplashConnectionError();
+      setSplashScreenVisible(true);
+      const res = await initFirebaseSync();
+      if (!res || !res.ok) {
+        appState.isInitialCloudLoading = true;
+        showSplashConnectionError((res && res.reason) || 'No se pudo conectar con Firebase. Intenta de nuevo.');
+      }
+    }
+
+    window.retryInitialCloudLoad = retryInitialCloudLoad;
+        const activeConfig = getActiveFirebaseConfig();
+        const app = fb.getApps().length > 0 ? fb.getApps()[0] : fb.initializeApp(activeConfig);
+        const db = fb.getFirestore(app);
+        const auth = fb.getAuth(app);
+        const storage = fb.getStorage ? fb.getStorage(app, activeConfig?.storageBucket || undefined) : null;
+        const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
+
         if (cloudState.unsubscribe) {
           cloudState.unsubscribe();
           cloudState.unsubscribe = null;
         }
-
-        const existingApps = fb.getApps();
-        const app = existingApps.length > 0
-          ? existingApps[0]
-          : fb.initializeApp(config);
-
-        const auth = fb.getAuth(app);
-        const db = fb.getFirestore(app);
-        const storage = fb.getStorage ? fb.getStorage(app, config.storageBucket || undefined) : null;
-
-        const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
 
         const applyRemoteSnapshotData = (remote) => {
           if (!remote || typeof remote !== 'object') return;
@@ -1310,11 +1482,13 @@
               localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, appState.adminPassword);
             }
 
+            cloudState.initialDataLoaded = true;
             appState.isInitialCloudLoading = false;
             renderCommissionStatus();
             renderCategoryFilters();
             renderGallery();
             renderCommissionsPage();
+            completeSplashWhenReady();
 
             if (appState.isAdminAuthenticated) {
               renderAdminCategories();
@@ -1326,68 +1500,74 @@
           }
         };
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await fb.signInWithCustomToken(auth, __initial_auth_token);
+        // Consultar el documento de inmediato en paralelo mientras se autentica
+        const readPromise = fb.getDoc ? fb.getDoc(docRef) : Promise.resolve(null);
+        const authPromise = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
+          ? fb.signInWithCustomToken(auth, __initial_auth_token)
+          : fb.signInAnonymously(auth);
+
+        setSplashStatusText('Cargando portfolio...');
+
+        const [readResult, authResult] = await Promise.allSettled([readPromise, authPromise]);
+
+        if (authResult.status === 'fulfilled') {
+          cloudState.user = auth.currentUser;
+          cloudState.connected = Boolean(cloudState.user);
         } else {
-          await fb.signInAnonymously(auth);
+          console.warn('Autenticación anónima pendiente o rechazada:', authResult.reason);
         }
 
         cloudState.db = db;
         cloudState.auth = auth;
         cloudState.storage = storage;
-        cloudState.user = auth.currentUser;
-        cloudState.connected = true;
 
-        if (!cloudState.user) {
-          updateFirebaseStatusUI('Error de autenticación', false);
-          return { ok: false, reason: 'No se pudo iniciar sesión anónima en Firebase.' };
+        if (readResult.status === 'fulfilled' && readResult.value) {
+          const snap = readResult.value;
+          if (snap.exists() && !cloudState.hasPendingLocalChanges) {
+            applyRemoteSnapshotData(snap.data());
+          } else {
+            cloudState.initialDataLoaded = true;
+            appState.isInitialCloudLoading = false;
+            renderCategoryFilters();
+            renderGallery();
+            renderCommissionsPage();
+            completeSplashWhenReady();
+          }
+        } else if (readResult.status === 'rejected') {
+          console.warn('Error leyendo estado inicial desde Firestore:', readResult.reason);
+          const friendlyErr = formatFirebaseError(readResult.reason);
+          updateFirebaseStatusUI('Error de lectura en Firestore', false);
+          showSplashConnectionError(friendlyErr);
+          return { ok: false, reason: friendlyErr };
         }
 
-        updateFirebaseStatusUI('Conectado en la nube', true);
-
-        if (cloudState.hasPendingLocalChanges) {
-          await syncStateToFirebase();
-        }
-
-        if (fb.getDoc) {
-          try {
-            const snap = await fb.getDoc(docRef);
-            if (snap.exists() && !cloudState.hasPendingLocalChanges) {
-              applyRemoteSnapshotData(snap.data());
-            } else if (appState.isInitialCloudLoading) {
-              appState.isInitialCloudLoading = false;
-              renderCategoryFilters();
-              renderGallery();
-              renderCommissionsPage();
-            }
-          } catch (getErr) {
-            console.warn('Error leyendo estado inicial desde Firestore:', getErr);
-            if (appState.isInitialCloudLoading) {
-              appState.isInitialCloudLoading = false;
-              renderCategoryFilters();
-              renderGallery();
-              renderCommissionsPage();
-            }
+        if (cloudState.user) {
+          updateFirebaseStatusUI('Conectado en la nube', true);
+          if (cloudState.hasPendingLocalChanges) {
+            await syncStateToFirebase();
           }
         }
 
         cloudState.unsubscribe = fb.onSnapshot(
           docRef,
           (snap) => {
-            if (!snap.exists()) return;
+            if (!snap.exists()) {
+              cloudState.initialDataLoaded = true;
+              appState.isInitialCloudLoading = false;
+              completeSplashWhenReady();
+              return;
+            }
             if (cloudState.hasPendingLocalChanges) return;
-            if (Date.now() - cloudState.lastLocalSaveAt < 3000) return;
+            if (Date.now() - cloudState.lastLocalSaveAt < 2500) return;
             applyRemoteSnapshotData(snap.data());
           },
           (error) => {
             console.warn('Firestore pendiente de reglas de lectura/escritura:', error.code || error.message);
-            if (appState.isInitialCloudLoading) {
-              appState.isInitialCloudLoading = false;
-              renderCategoryFilters();
-              renderGallery();
-              renderCommissionsPage();
-            }
+            const friendlyErr = formatFirebaseError(error);
             updateFirebaseStatusUI('Faltan permisos en Reglas de Firestore', false);
+            if (!cloudState.initialDataLoaded) {
+              showSplashConnectionError(friendlyErr);
+            }
           }
         );
 
@@ -1395,14 +1575,10 @@
       } catch (err) {
         console.error('Error al inicializar Firebase:', err);
         cloudState.connected = false;
-        if (appState.isInitialCloudLoading) {
-          appState.isInitialCloudLoading = false;
-          renderCategoryFilters();
-          renderGallery();
-          renderCommissionsPage();
-        }
+        const friendlyErr = formatFirebaseError(err);
         updateFirebaseStatusUI('Error al conectar', false);
-        return { ok: false, reason: formatFirebaseError(err) };
+        showSplashConnectionError(friendlyErr);
+        return { ok: false, reason: friendlyErr };
       }
     }
 
@@ -2043,15 +2219,16 @@
       const year = new Date().getFullYear();
       document.querySelectorAll('.js-current-year').forEach(el => el.textContent = year);
 
+      // Mantener la pantalla de bienvenida cubriendo el portfolio mientras se carga Firebase
+      appState.isInitialCloudLoading = true;
+      setSplashScreenVisible(true);
+
       try {
         const savedArtworks = localStorage.getItem(STORAGE_KEYS.ARTWORKS) || localStorage.getItem(STORAGE_KEYS.LEGACY_ARTWORKS);
         const savedCategories = localStorage.getItem(STORAGE_KEYS.CATEGORIES) || localStorage.getItem(STORAGE_KEYS.LEGACY_CATEGORIES);
         const savedCommissions = localStorage.getItem(STORAGE_KEYS.COMMISSIONS_OPEN);
         const savedPassword = localStorage.getItem(STORAGE_KEYS.ADMIN_PASSWORD);
         const savedCommData = localStorage.getItem(STORAGE_KEYS.COMMISSIONS_DATA) || localStorage.getItem(STORAGE_KEYS.LEGACY_COMMISSIONS_DATA);
-
-        const hasLocalCache = Boolean(savedArtworks || savedCommData);
-        appState.isInitialCloudLoading = !hasLocalCache;
 
         appState.categories = savedCategories ? JSON.parse(savedCategories) : [...DEFAULT_CATEGORIES];
         const parsedArtworks = savedArtworks ? JSON.parse(savedArtworks) : [...DEFAULT_ARTWORKS];
@@ -2067,7 +2244,6 @@
         console.error('Error cargando datos locales:', error);
         appState.artworks = DEFAULT_ARTWORKS.map(normalizeArtwork);
         appState.categories = [...DEFAULT_CATEGORIES];
-        appState.isInitialCloudLoading = false;
       }
 
       renderCommissionStatus();
