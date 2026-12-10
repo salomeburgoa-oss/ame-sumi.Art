@@ -1166,7 +1166,8 @@
       unsubscribe: null,
       isApplyingRemote: false,
       connected: false,
-      lastLocalSaveAt: 0
+      lastLocalSaveAt: 0,
+      hasPendingLocalChanges: false
     };
 
     // Ruta de 6 segmentos exigida por Firestore
@@ -1289,13 +1290,17 @@
 
         updateFirebaseStatusUI('Conectado en la nube', true);
 
+        if (cloudState.hasPendingLocalChanges) {
+          await syncStateToFirebase();
+        }
+
         const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
         cloudState.unsubscribe = fb.onSnapshot(
           docRef,
           (snap) => {
             if (!snap.exists()) return;
-            // Evitar que una lectura retrasada desde la nube pise un guardado local reciente
-            if (Date.now() - cloudState.lastLocalSaveAt < 5000) return;
+            // Evitar que una lectura retrasada desde la nube pise un guardado local reciente o pendiente
+            if (cloudState.hasPendingLocalChanges || (Date.now() - cloudState.lastLocalSaveAt < 6000)) return;
 
             const remote = snap.data();
             cloudState.isApplyingRemote = true;
@@ -1385,26 +1390,50 @@
 
     async function syncStateToFirebase() {
       if (cloudState.isApplyingRemote) return false;
+      cloudState.hasPendingLocalChanges = true;
+      cloudState.lastLocalSaveAt = Date.now();
+
       const fb = window.__AME_FIREBASE__;
       if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) return false;
 
-      cloudState.lastLocalSaveAt = Date.now();
-
       try {
+        // Limpiar cualquier base64 pesado antiguo para evitar que Firestore rechace el documento (>1MB)
+        const sanitizeUrlForCloud = (url) => {
+          const str = String(url || '');
+          if (str.startsWith('data:image/') && !str.startsWith('data:image/svg+xml') && str.length > 250000) {
+            return '';
+          }
+          return str;
+        };
+
         // Evitamos arreglos anidados directos y valores undefined que Firestore rechaza
+        const cleanedPriceLists = (appState.commissionsData.priceLists || []).map(list => ({
+          id: String(list.id || ''),
+          title: String(list.title || ''),
+          subtitle: String(list.subtitle || ''),
+          referenceImage: sanitizeUrlForCloud(list.referenceImage),
+          formats: Array.isArray(list.formats) ? list.formats : []
+        }));
+
         const safeCommissionsData = JSON.parse(JSON.stringify({
           ...appState.commissionsData,
-          priceListsJson: JSON.stringify(appState.commissionsData.priceLists || []),
-          priceLists: (appState.commissionsData.priceLists || []).map(list => ({
-            id: String(list.id || ''),
-            title: String(list.title || ''),
-            subtitle: String(list.subtitle || ''),
-            referenceImage: String(list.referenceImage || ''),
+          priceReferenceImage: sanitizeUrlForCloud(appState.commissionsData.priceReferenceImage),
+          priceListsJson: JSON.stringify(cleanedPriceLists),
+          priceLists: cleanedPriceLists.map(list => ({
+            id: list.id,
+            title: list.title,
+            subtitle: list.subtitle,
+            referenceImage: list.referenceImage,
             formatsJson: JSON.stringify(list.formats || [])
           }))
         }));
 
-        const safeArtworks = JSON.parse(JSON.stringify(appState.artworks || []));
+        const safeArtworks = JSON.parse(JSON.stringify(
+          (appState.artworks || []).map(art => ({
+            ...art,
+            imageUrl: sanitizeUrlForCloud(art.imageUrl)
+          }))
+        ));
         const safeCategories = JSON.parse(JSON.stringify(appState.categories || []));
 
         const docRef = fb.doc(cloudState.db, ...CLOUD_DOC_PATH);
@@ -1416,6 +1445,7 @@
           adminPassword: String(appState.adminPassword || 'amesumi'),
           updatedAt: Date.now()
         }, { merge: true });
+        cloudState.hasPendingLocalChanges = false;
         return true;
       } catch (err) {
         console.error('Error guardando en Firebase:', err);
