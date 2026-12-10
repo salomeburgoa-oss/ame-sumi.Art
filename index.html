@@ -1117,6 +1117,7 @@
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
     window.__AME_FIREBASE__ = {
       initializeApp,
@@ -1127,7 +1128,11 @@
       getFirestore,
       doc,
       setDoc,
-      onSnapshot
+      onSnapshot,
+      getStorage,
+      ref,
+      uploadBytes,
+      getDownloadURL
     };
 
     if (document.readyState === 'complete' || document.readyState === 'interactive') {
@@ -1160,7 +1165,8 @@
       user: null,
       unsubscribe: null,
       isApplyingRemote: false,
-      connected: false
+      connected: false,
+      lastLocalSaveAt: 0
     };
 
     // Ruta de 6 segmentos exigida por Firestore
@@ -1262,6 +1268,7 @@
 
         const auth = fb.getAuth(app);
         const db = fb.getFirestore(app);
+        const storage = fb.getStorage ? fb.getStorage(app, config.storageBucket || undefined) : null;
 
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await fb.signInWithCustomToken(auth, __initial_auth_token);
@@ -1271,6 +1278,7 @@
 
         cloudState.db = db;
         cloudState.auth = auth;
+        cloudState.storage = storage;
         cloudState.user = auth.currentUser;
         cloudState.connected = true;
 
@@ -1286,6 +1294,9 @@
           docRef,
           (snap) => {
             if (!snap.exists()) return;
+            // Evitar que una lectura retrasada desde la nube pise un guardado local reciente
+            if (Date.now() - cloudState.lastLocalSaveAt < 5000) return;
+
             const remote = snap.data();
             cloudState.isApplyingRemote = true;
             try {
@@ -1342,10 +1353,42 @@
 
     window.initFirebaseSync = initFirebaseSync;
 
+    async function uploadLargePixelFileToCloud(file, folderName = 'artworks') {
+      const fb = window.__AME_FIREBASE__;
+      if (!fb || !fb.getStorage || !fb.ref || !fb.uploadBytes || !fb.getDownloadURL) {
+        return null;
+      }
+
+      if (!cloudState.connected) {
+        await initFirebaseSync();
+      }
+
+      const activeConfig = getActiveFirebaseConfig();
+      const app = fb.getApps().length > 0 ? fb.getApps()[0] : fb.initializeApp(activeConfig);
+      const auth = fb.getAuth(app);
+      if (!auth.currentUser) {
+        await fb.signInAnonymously(auth);
+      }
+
+      const storage = fb.getStorage(app, activeConfig?.storageBucket || undefined);
+      const safeName = (file.name || 'imagen').replace(/[^a-zA-Z0-9._-]/g, '_');
+      const storagePath = `artifacts/ame-sumi-portfolio/${folderName}/${Date.now()}_${safeName}`;
+      const fileRef = fb.ref(storage, storagePath);
+
+      await fb.uploadBytes(fileRef, file, {
+        contentType: file.type || 'image/png'
+      });
+
+      const downloadUrl = await fb.getDownloadURL(fileRef);
+      return downloadUrl;
+    }
+
     async function syncStateToFirebase() {
       if (cloudState.isApplyingRemote) return false;
       const fb = window.__AME_FIREBASE__;
       if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) return false;
+
+      cloudState.lastLocalSaveAt = Date.now();
 
       try {
         // Evitamos arreglos anidados directos y valores undefined que Firestore rechaza
@@ -3325,24 +3368,70 @@
         return;
       }
 
-      optimizeImageFile(file, (optimizedUrl) => {
-        document.getElementById('art-url-input').value = optimizedUrl;
-        updateFormImagePreview(optimizedUrl);
-      });
+      showToast('Subiendo imagen en alta resolución...', 'info');
+
+      uploadLargePixelFileToCloud(file, 'gallery')
+        .then((cloudUrl) => {
+          if (cloudUrl) {
+            document.getElementById('art-url-input').value = cloudUrl;
+            updateFormImagePreview(cloudUrl);
+            showToast('Imagen en alta resolución subida a la nube', 'success');
+            return;
+          }
+          optimizeImageFile(file, (optimizedUrl) => {
+            document.getElementById('art-url-input').value = optimizedUrl;
+            updateFormImagePreview(optimizedUrl);
+          });
+        })
+        .catch((err) => {
+          console.warn('Storage no disponible o pendiente de activar, usando respaldo local:', err);
+          optimizeImageFile(file, (optimizedUrl) => {
+            document.getElementById('art-url-input').value = optimizedUrl;
+            updateFormImagePreview(optimizedUrl);
+            showToast('Guardada localmente (activa Storage en Firebase para archivos muy pesados)', 'info');
+          });
+        });
     }
 
     function handleListRefFileUpload(event, listIdx) {
       const file = event.target.files[0];
       if (!file || !file.type.startsWith('image/')) return;
 
-      optimizeImageFile(file, (dataUrl) => {
-        const urlInput = document.querySelector(`.admin-list-img-url[data-list-idx="${listIdx}"]`);
-        if (urlInput) urlInput.value = dataUrl;
-        if (appState.commissionsData.priceLists[listIdx]) {
-          appState.commissionsData.priceLists[listIdx].referenceImage = dataUrl;
-        }
-        updateListRefImgPreview(listIdx, dataUrl);
-      });
+      showToast('Subiendo imagen de referencia...', 'info');
+
+      uploadLargePixelFileToCloud(file, 'pricing_refs')
+        .then((cloudUrl) => {
+          const finalUrl = cloudUrl || '';
+          if (finalUrl) {
+            const urlInput = document.querySelector(`.admin-list-img-url[data-list-idx="${listIdx}"]`);
+            if (urlInput) urlInput.value = finalUrl;
+            if (appState.commissionsData.priceLists[listIdx]) {
+              appState.commissionsData.priceLists[listIdx].referenceImage = finalUrl;
+            }
+            updateListRefImgPreview(listIdx, finalUrl);
+            showToast('Imagen de referencia subida en alta calidad', 'success');
+            return;
+          }
+          optimizeImageFile(file, (dataUrl) => {
+            const urlInput = document.querySelector(`.admin-list-img-url[data-list-idx="${listIdx}"]`);
+            if (urlInput) urlInput.value = dataUrl;
+            if (appState.commissionsData.priceLists[listIdx]) {
+              appState.commissionsData.priceLists[listIdx].referenceImage = dataUrl;
+            }
+            updateListRefImgPreview(listIdx, dataUrl);
+          });
+        })
+        .catch((err) => {
+          console.warn('Storage no disponible, usando respaldo local:', err);
+          optimizeImageFile(file, (dataUrl) => {
+            const urlInput = document.querySelector(`.admin-list-img-url[data-list-idx="${listIdx}"]`);
+            if (urlInput) urlInput.value = dataUrl;
+            if (appState.commissionsData.priceLists[listIdx]) {
+              appState.commissionsData.priceLists[listIdx].referenceImage = dataUrl;
+            }
+            updateListRefImgPreview(listIdx, dataUrl);
+          });
+        });
     }
 
     function handleSaveArtwork(event) {
