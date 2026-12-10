@@ -29,7 +29,7 @@
             serif: ['Cormorant Garamond', 'serif'],
           },
           boxShadow: {
-            'glow-purple': '0 0 25px -5px rgba(183, 148, 244, 0.25)',
+            'glow-purple': '0 0 25px 5px rgba(183, 148, 244, 0.25)',
             'glow-dot-open': '0 0 10px #a855f7',
             'glow-dot-closed': '0 0 10px #ef4444',
           }
@@ -45,25 +45,20 @@
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
     }
-
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
-
     ::-webkit-scrollbar-track {
       background: #09080d;
     }
-
     ::-webkit-scrollbar-thumb {
       background: #1a1626;
       border-radius: 9999px;
     }
-
     ::-webkit-scrollbar-thumb:hover {
       background: #805ad5;
     }
-
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -83,7 +78,6 @@
         transform: scale(1) translateY(0);
       }
     }
-
     .artwork-card {
       animation: fadeInScale 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -93,25 +87,21 @@
       column-count: 1;
       column-gap: 1.25rem;
     }
-
     @media (min-width: 640px) {
       .masonry-grid {
         column-count: 2;
       }
     }
-
     @media (min-width: 1024px) {
       .masonry-grid {
         column-count: 3;
       }
     }
-
     @media (min-width: 1280px) {
       .masonry-grid {
         column-count: 4;
       }
     }
-
     .masonry-item {
       break-inside: avoid;
       margin-bottom: 1.25rem;
@@ -124,9 +114,9 @@
       -webkit-backdrop-filter: blur(12px);
     }
 
-    /* ============================================================
+    /* ============================================================================
        EFECTO MÁGICO PARA EL BOTÓN «SOLICITAR COMISIÓN»
-       ============================================================ */
+       ============================================================================ */
     .commission-magic-btn {
       position: relative;
       overflow: visible;
@@ -137,7 +127,6 @@
                   background-color 0.4s ease,
                   color 0.3s ease;
     }
-
     .commission-magic-btn:hover {
       transform: translateY(-1px);
       background-color: rgba(45, 31, 71, 0.9);
@@ -153,7 +142,6 @@
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
       transform-origin: 20% 80%;
     }
-
     .commission-magic-btn:hover .brush-icon {
       transform: rotate(-14deg) translateY(-1.5px) scale(1.1);
       filter: drop-shadow(0 0 6px rgba(214, 188, 250, 0.9));
@@ -174,7 +162,6 @@
         transform: translate(calc(var(--tx) * 1.4), var(--ty)) scale(0.2) rotate(90deg);
       }
     }
-
     .magic-sparkle {
       position: absolute;
       pointer-events: none;
@@ -182,7 +169,6 @@
       color: #e9d8fd;
       filter: drop-shadow(0 0 5px #b794f4);
     }
-
     .commission-magic-btn:hover .magic-sparkle {
       animation: magicSparkleFloat var(--dur, 1.8s) ease-in-out infinite;
       animation-delay: var(--delay, 0s);
@@ -192,7 +178,6 @@
     .social-link-card {
       transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     .social-link-card:hover {
       border-color: rgba(183, 148, 244, 0.65);
       background-color: rgba(26, 22, 38, 0.95);
@@ -213,14 +198,13 @@
         transform: translateY(0);
       }
     }
-
     .page-view-animate {
       animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* ============================================================
+    /* ============================================================================
        PANTALLA DE BIENVENIDA ANIMADA («Ame sumi Art»)
-       ============================================================ */
+       ============================================================================ */
     #welcome-splash-screen {
       position: fixed;
       inset: 0;
@@ -235,13 +219,11 @@
       transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
                   visibility 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     #welcome-splash-screen.splash-hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-
     @keyframes splashTitleAura {
       0%, 100% {
         text-shadow: 0 0 16px rgba(214, 188, 250, 0.38),
@@ -254,12 +236,10 @@
         transform: translate3d(0, -3px, 0);
       }
     }
-
     .splash-brand-name {
       animation: splashTitleAura 2.4s ease-in-out infinite;
       will-change: transform, text-shadow;
     }
-
     @keyframes splashStarTwinkle {
       0%, 100% {
         opacity: 0.28;
@@ -270,7 +250,6 @@
         transform: translate3d(calc(var(--base-x, 0px) + var(--drift-x, 0px)), calc(var(--base-y, 0px) + var(--drift-y, 0px)), 0) scale(1.25) rotate(28deg);
       }
     }
-
     .splash-star {
       position: absolute;
       color: #e9d8fd;
@@ -283,9 +262,9 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-violetAccent selection:text-white">
 
-  <!-- ============================================================
-       0. PANTALLA DE BIENVENIDA DURANTE LA CARGA DE FIREBASE
-       ============================================================ -->
+  <!-- ============================================================================
+       0. PANTALLA DE BIENVENIDA DURANTE LA CARGA INICIAL
+       ============================================================================ -->
   <div id="welcome-splash-screen" aria-live="polite" aria-label="Cargando portfolio de Ame sumi Art">
     <div class="relative flex flex-col items-center justify-center px-6 py-12 text-center select-none max-w-xl w-full">
       <!-- Halo sutil detrás del nombre -->
@@ -297,45 +276,37 @@
            viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
       </svg>
-
       <svg class="splash-star w-3 h-3 sm:w-3.5 sm:h-3.5 text-lavender"
            style="--base-x: -78px; --base-y: -64px; --drift-x: 4px; --drift-y: -5px; --dur: 3.7s; --delay: 0.7s;"
            viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
       </svg>
-
       <svg class="splash-star w-4 h-4 sm:w-5 sm:h-5"
            style="--base-x: 114px; --base-y: -30px; --drift-x: 6px; --drift-y: -5px; --dur: 3.4s; --delay: 0.4s;"
            viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
       </svg>
-
       <svg class="splash-star w-3 h-3 sm:w-3.5 sm:h-3.5 text-purple-200"
            style="--base-x: 84px; --base-y: -62px; --drift-x: -4px; --drift-y: -6px; --dur: 4.1s; --delay: 1.1s;"
            viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
       </svg>
-
       <svg class="splash-star w-3 h-3 sm:w-4 sm:h-4 text-lavender"
            style="--base-x: -96px; --base-y: 34px; --drift-x: -5px; --drift-y: 5px; --dur: 3.6s; --delay: 0.9s;"
            viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
       </svg>
-
       <svg class="splash-star w-4 h-4 sm:w-4.5 sm:h-4.5"
            style="--base-x: 98px; --base-y: 36px; --drift-x: 5px; --drift-y: 5px; --dur: 3.3s; --delay: 0.25s;"
            viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4Z"/>
       </svg>
-
       <span class="splash-star w-1.5 h-1.5 rounded-full bg-lilac"
             style="--base-x: -132px; --base-y: 4px; --drift-x: -4px; --drift-y: -3px; --dur: 2.8s; --delay: 0.5s;"
             aria-hidden="true"></span>
-
       <span class="splash-star w-1.5 h-1.5 rounded-full bg-purple-200"
             style="--base-x: 132px; --base-y: 6px; --drift-x: 4px; --drift-y: -3px; --dur: 3.0s; --delay: 1.2s;"
             aria-hidden="true"></span>
-
       <span class="splash-star w-1 h-1 rounded-full bg-white"
             style="--base-x: 0px; --base-y: -58px; --drift-x: 0px; --drift-y: -5px; --dur: 2.9s; --delay: 0.15s;"
             aria-hidden="true"></span>
@@ -347,34 +318,46 @@
         </h1>
         <div class="w-20 h-px bg-gradient-to-r from-transparent via-lavender/60 to-transparent"></div>
 
-        <!-- Contador regresivo visible de 1 minuto debajo del nombre -->
-        <div id="splash-countdown-box" class="mt-1 flex flex-col items-center gap-1.5">
+        <!-- Estado de carga discreto -->
+        <div id="splash-countdown-box" class="mt-1 flex flex-col items-center gap-2">
           <span id="splash-countdown-timer"
-                class="font-mono text-lg sm:text-xl font-medium tracking-widest text-lavender px-3.5 py-1 rounded-xl bg-void/85 border border-violetAccent/35">
-            01:00
+                class="font-mono text-sm sm:text-base font-medium tracking-widest text-lavender px-3.5 py-1 rounded-xl bg-void/85 border border-violetAccent/35">
+            00:02
           </span>
           <span id="splash-status-label" class="text-xs text-lavender/75 tracking-wide">
             Preparando galería...
           </span>
+          <button type="button"
+                  onclick="revealGalleryAfterCountdown()"
+                  class="mt-1 text-[11px] text-lavender/60 hover:text-lilac underline transition-colors">
+            Entrar ahora
+          </button>
         </div>
 
         <div id="splash-error-box" class="hidden mt-3 p-3.5 rounded-2xl bg-void/95 border border-red-500/35 max-w-xs space-y-2.5">
           <p id="splash-error-text" class="text-xs text-red-200/90 leading-relaxed">
             No se pudo conectar con la nube para cargar el portfolio.
           </p>
-          <button type="button"
-                  onclick="retryInitialCloudLoad()"
-                  class="px-4 py-1.5 rounded-xl bg-twilight hover:bg-violetAccent text-lilac hover:text-white border border-violetAccent/40 text-xs font-medium transition-all">
-            Reintentar conexión
-          </button>
+          <div class="flex items-center justify-center gap-2">
+            <button type="button"
+                    onclick="retryInitialCloudLoad()"
+                    class="px-3 py-1.5 rounded-xl bg-twilight hover:bg-violetAccent text-lilac hover:text-white border border-violetAccent/40 text-xs font-medium transition-all">
+              Reintentar
+            </button>
+            <button type="button"
+                    onclick="revealGalleryAfterCountdown()"
+                    class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-twilight text-lavender text-xs font-medium border border-twilight transition-all">
+              Modo local
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ============================================================
+  <!-- ============================================================================
        1. BARRA DE NAVEGACIÓN SUPERIOR (Dinámica según vista activa)
-       ============================================================ -->
+       ============================================================================ -->
   <header class="sticky top-0 z-40 glass-nav border-b border-twilight/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <!-- Esquina superior izquierda: Nombre / Firma de la Artista -->
@@ -439,9 +422,9 @@
     </div>
   </header>
 
-  <!-- ============================================================
+  <!-- ============================================================================
        2. PÁGINA 1: PORTFOLIO ARTÍSTICO PRINCIPAL (GALERÍA DIRECTA)
-       ============================================================ -->
+       ============================================================================ -->
   <div id="portfolio-page-view" class="flex-grow flex flex-col page-view-animate">
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
       <!-- Barra de Categorías (Filtros dinámicos) -->
@@ -449,7 +432,6 @@
         <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar max-w-full">
           <!-- Los botones de categoría se renderizan dinámicamente desde JS -->
         </div>
-
         <!-- Contador discreto de obras visibles -->
         <span id="artwork-counter" class="text-xs text-lavender/50 font-normal hidden sm:inline-block">
           0 obras
@@ -540,9 +522,9 @@
     </footer>
   </div>
 
-  <!-- ============================================================
+  <!-- ============================================================================
        3. PÁGINA 2: PÁGINA INDEPENDIENTE DE COMISIONES AME SUMI
-       ============================================================ -->
+       ============================================================================ -->
   <div id="commissions-page-view" class="hidden flex-grow flex-col page-view-animate">
     <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 space-y-14">
 
@@ -572,7 +554,7 @@
         </div>
       </section>
 
-      <!-- 1. TÉRMINOS Y CONDICIONES (Lo primero que aparece al ingresar) -->
+      <!-- 1. TÉRMINOS Y CONDICIONES -->
       <section id="sec-terminos" class="space-y-5">
         <div class="flex items-center gap-3">
           <span class="w-8 h-8 rounded-xl bg-twilight border border-violetAccent/40 flex items-center justify-center text-lavender text-sm font-serif font-semibold">I</span>
@@ -722,6 +704,7 @@
           <!-- Renderizado dinámicamente -->
         </div>
       </section>
+
     </main>
 
     <!-- PIE DE PÁGINA EXCLUSIVO DE LA PÁGINA DE COMISIONES -->
@@ -783,15 +766,16 @@
     </footer>
   </div>
 
-  <!-- ============================================================
+  <!-- ============================================================================
        4. VISTA AMPLIADA (LIGHTBOX / MODAL DE ILUSTRACIÓN)
-       ============================================================ -->
+       ============================================================================ -->
   <div id="lightbox-modal"
        class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian/95 backdrop-blur-md p-3 sm:p-6 transition-opacity duration-200"
        role="dialog"
        aria-modal="true"
        aria-labelledby="lightbox-title"
        onclick="handleLightboxBackdropClick(event)">
+
     <div class="relative w-full max-w-5xl max-h-[92vh] bg-void border border-twilight rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row">
       <!-- Botón flotante para cerrar (arriba a la derecha) -->
       <button type="button"
@@ -837,16 +821,16 @@
     </div>
   </div>
 
-  <!-- ============================================================
+  <!-- ============================================================================
        5. PANEL PRIVADO DE ADMINISTRACIÓN (PORTFOLIO + COMISIONES)
-       ============================================================ -->
+       ============================================================================ -->
   <div id="admin-modal"
        class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian/90 backdrop-blur-md p-3 sm:p-6"
        role="dialog"
        aria-modal="true"
        onclick="handleAdminBackdropClick(event)">
-    <div class="w-full max-w-5xl max-h-[92vh] bg-void border border-twilight rounded-2xl shadow-2xl flex flex-col overflow-hidden">
 
+    <div class="w-full max-w-5xl max-h-[92vh] bg-void border border-twilight rounded-2xl shadow-2xl flex flex-col overflow-hidden">
       <!-- Cabecera del Modal Admin -->
       <div class="px-6 py-4 bg-obsidian/70 border-b border-twilight flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -918,20 +902,25 @@
 
         <!-- Navegación por pestañas del administrador -->
         <div class="px-5 pt-3 bg-obsidian/50 border-b border-twilight flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button type="button" onclick="switchAdminTab('gallery')" data-admin-tab="gallery" class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
+          <button type="button" onclick="switchAdminTab('gallery')" data-admin-tab="gallery"
+                  class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
             Galería y Categorías
           </button>
-          <button type="button" onclick="switchAdminTab('terms')" data-admin-tab="terms" class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
+          <button type="button" onclick="switchAdminTab('terms')" data-admin-tab="terms"
+                  class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
             Términos y Condiciones
           </button>
-          <button type="button" onclick="switchAdminTab('pricing')" data-admin-tab="pricing" class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
+          <button type="button" onclick="switchAdminTab('pricing')" data-admin-tab="pricing"
+                  class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
             Precios e Imagen
           </button>
-          <button type="button" onclick="switchAdminTab('services')" data-admin-tab="services" class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
+          <button type="button" onclick="switchAdminTab('services')" data-admin-tab="services"
+                  class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
             Servicios, Pagos y Contacto
           </button>
-          <button type="button" onclick="switchAdminTab('security')" data-admin-tab="security" class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
-            Seguridad
+          <button type="button" onclick="switchAdminTab('security')" data-admin-tab="security"
+                  class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
+            Seguridad y Nube
           </button>
         </div>
 
@@ -971,10 +960,8 @@
                   Cancelar edición
                 </button>
               </div>
-
               <form id="artwork-form" onsubmit="handleSaveArtwork(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <input type="hidden" id="edit-artwork-id" value="">
-
                 <div class="space-y-3">
                   <div>
                     <label class="block text-xs text-lavender/80 mb-1">Título de la obra *</label>
@@ -984,13 +971,11 @@
                            placeholder="Ej. Nocturno bajo la lluvia violeta"
                            class="w-full px-3.5 py-2 rounded-xl bg-void border border-twilight focus:border-lavender focus:outline-none text-sm text-lilac placeholder-lavender/30">
                   </div>
-
                   <div>
                     <label class="block text-xs text-lavender/80 mb-1.5">Categorías (puedes seleccionar una o varias) *</label>
                     <div id="art-categories-checkboxes"
                          class="flex flex-wrap gap-2 p-2.5 rounded-xl bg-void border border-twilight max-h-32 overflow-y-auto"></div>
                   </div>
-
                   <div>
                     <label class="block text-xs text-lavender/80 mb-1">Descripción</label>
                     <textarea id="art-desc-input"
@@ -1009,7 +994,6 @@
                              placeholder="https://... o selecciona un archivo abajo"
                              class="w-full px-3.5 py-2 rounded-xl bg-void border border-twilight focus:border-lavender focus:outline-none text-xs text-lilac placeholder-lavender/30">
                     </div>
-
                     <div>
                       <label class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-void hover:bg-twilight/60 border border-dashed border-violetAccent/50 text-xs text-lavender cursor-pointer transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1019,13 +1003,11 @@
                         <input type="file" id="art-file-input" accept="image/*" onchange="handleImageFileUpload(event)" class="hidden">
                       </label>
                     </div>
-
                     <div id="art-preview-box" class="hidden items-center gap-3 p-2 rounded-xl bg-void border border-twilight">
                       <img id="art-preview-img" src="" alt="Vista previa" class="w-12 h-12 rounded-lg object-cover bg-obsidian">
                       <span class="text-[11px] text-lavender/75 truncate flex-1">Imagen lista para guardar</span>
                     </div>
                   </div>
-
                   <button type="submit"
                           id="save-artwork-btn"
                           class="w-full py-2.5 px-4 rounded-xl bg-violetAccent hover:bg-violetAccent/90 text-white text-sm font-medium transition-all shadow-glow-purple">
@@ -1064,9 +1046,7 @@
                   <span>+ Agregar nuevo término</span>
                 </button>
               </div>
-
               <div id="admin-terms-fields" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
               <div class="flex justify-end pt-2">
                 <button type="submit" class="px-5 py-2.5 rounded-xl bg-violetAccent hover:bg-violetAccent/90 text-white text-xs sm:text-sm font-medium transition-all shadow-glow-purple">
                   Guardar términos y condiciones
@@ -1092,9 +1072,7 @@
                     + Nueva lista de precios
                   </button>
                 </div>
-
                 <div id="admin-pricing-lists-container" class="space-y-6"></div>
-
                 <div class="flex justify-end pt-2 border-t border-twilight/70">
                   <button type="submit" class="px-5 py-2.5 rounded-xl bg-violetAccent hover:bg-violetAccent/90 text-white text-xs sm:text-sm font-medium transition-all shadow-glow-purple">
                     Guardar listas de precios e imágenes
@@ -1165,8 +1143,7 @@
                   </div>
                   <div class="flex items-center gap-2">
                     <select id="admin-add-social-select"
-                            class="px-3 py-2 rounded-xl bg-void border border-twilight focus:border-lavender focus:outline-none text-xs text-lilac">
-                    </select>
+                            class="px-3 py-2 rounded-xl bg-void border border-twilight focus:border-lavender focus:outline-none text-xs text-lilac"></select>
                     <button type="button"
                             id="admin-add-social-btn"
                             onclick="handleAddContactSocial()"
@@ -1175,9 +1152,7 @@
                     </button>
                   </div>
                 </div>
-
                 <div id="admin-contact-socials-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-
                 <div class="flex justify-end pt-2 border-t border-twilight/70">
                   <button type="submit" class="px-5 py-2.5 rounded-xl bg-violetAccent hover:bg-violetAccent/90 text-white text-xs sm:text-sm font-medium transition-all shadow-glow-purple">
                     Guardar servicios, pagos y contacto
@@ -1187,7 +1162,7 @@
             </form>
           </div>
 
-          <!-- PESTAÑA 5: SEGURIDAD -->
+          <!-- PESTAÑA 5: SEGURIDAD Y SINCRONIZACIÓN EN LA NUBE -->
           <div id="admin-tab-security" class="admin-tab-panel hidden space-y-5">
             <div class="p-5 rounded-2xl bg-obsidian/70 border border-twilight flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -1220,7 +1195,6 @@
                   Modo local (sin conectar)
                 </span>
               </div>
-
               <div class="space-y-2">
                 <label class="block text-xs text-lavender/80">Configuración de tu app Firebase (JSON o bloque <code>firebaseConfig</code>)</label>
                 <textarea id="admin-firebase-config-input"
@@ -1228,7 +1202,6 @@
                           placeholder='Pega aquí tu configuración de Firebase'
                           class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-twilight focus:border-lavender focus:outline-none text-xs font-mono text-lilac placeholder-lavender/30"></textarea>
               </div>
-
               <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <button type="button"
                         onclick="handleDisconnectFirebase()"
@@ -1256,21 +1229,21 @@
     </div>
   </div>
 
-  <!-- ============================================================
+  <!-- ============================================================================
        6. NOTIFICACIÓN FLOTANTE (TOAST SIN USAR ALERT())
-       ============================================================ -->
+       ============================================================================ -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
 
-  <!-- ============================================================
+  <!-- ============================================================================
        7. LÓGICA JAVASCRIPT COMPLETA (NAVEGACIÓN, ESTADO Y PERSISTENCIA)
-       ============================================================ -->
+       ============================================================================ -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
-    window.__AME_FIREBASE__ = {
+    window._AME_FIREBASE_ = {
       initializeApp,
       getApps,
       getAuth,
@@ -1315,6 +1288,7 @@
     let cloudState = {
       db: null,
       auth: null,
+      storage: null,
       user: null,
       unsubscribe: null,
       isApplyingRemote: false,
@@ -1327,6 +1301,21 @@
     // Ruta de 6 segmentos exigida por Firestore
     const CLOUD_DOC_PATH = ['artifacts', 'ame-sumi-portfolio', 'public', 'data', 'portfolio_state', 'main'];
 
+    function formatFirebaseError(err) {
+      if (!err) return 'Error desconocido de conexión.';
+      const code = err.code || '';
+      if (code === 'permission-denied') {
+        return 'Permiso denegado en Firestore. Revisa las reglas de seguridad de tu base de datos.';
+      }
+      if (code === 'unavailable' || code === 'network-request-failed') {
+        return 'Sin conexión con el servidor de Firebase. Trabajando en modo local.';
+      }
+      if (code === 'auth/configuration-not-found' || code === 'auth/operation-not-allowed') {
+        return 'Autenticación anónima desactivada en Firebase Auth.';
+      }
+      return err.message || 'No se pudo sincronizar con Firebase.';
+    }
+
     function markLocalChangesPending() {
       if (cloudState.isApplyingRemote) return;
       cloudState.hasPendingLocalChanges = true;
@@ -1338,9 +1327,9 @@
     }
 
     function getActiveFirebaseConfig() {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+      if (typeof _firebase_config !== 'undefined' && _firebase_config) {
         try {
-          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          return typeof _firebase_config === 'string' ? JSON.parse(_firebase_config) : _firebase_config;
         } catch (e) {
           console.error('Configuración global de Firebase inválida:', e);
         }
@@ -1413,27 +1402,31 @@
     }
 
     function showSplashConnectionError(message) {
-      const statusEl = document.getElementById('splash-loading-status');
+      const countdownBox = document.getElementById('splash-countdown-box');
       const errorBox = document.getElementById('splash-error-box');
       const errorText = document.getElementById('splash-error-text');
-      setSplashScreenVisible(true);
-      if (statusEl) statusEl.classList.add('hidden');
+      if (countdownBox) countdownBox.classList.add('hidden');
       if (errorText) {
-        errorText.textContent = message || 'No se pudo cargar el portfolio desde Firebase. Verifica la conexión o las reglas de Firestore.';
+        errorText.textContent = message || 'No se pudo cargar el portfolio desde Firebase.';
       }
       if (errorBox) errorBox.classList.remove('hidden');
     }
 
     function clearSplashConnectionError() {
-      const statusEl = document.getElementById('splash-loading-status');
+      const countdownBox = document.getElementById('splash-countdown-box');
       const errorBox = document.getElementById('splash-error-box');
       if (errorBox) errorBox.classList.add('hidden');
-      if (statusEl) statusEl.classList.remove('hidden');
+      if (countdownBox) countdownBox.classList.remove('hidden');
     }
 
     function completeSplashWhenReady() {
-      if (appState.isInitialCloudLoading) return;
+      clearSplashWaitTimeout();
       clearSplashConnectionError();
+      appState.isInitialCloudLoading = false;
+      renderCommissionStatus();
+      renderCategoryFilters();
+      renderGallery();
+      renderCommissionsPage();
       setSplashScreenVisible(false);
     }
 
@@ -1442,17 +1435,25 @@
       setSplashStatusText('Reintentando conexión...');
       clearSplashConnectionError();
       setSplashScreenVisible(true);
+      armSplashWaitTimeout();
       const res = await initFirebaseSync();
       if (!res || !res.ok) {
-        appState.isInitialCloudLoading = true;
-        showSplashConnectionError((res && res.reason) || 'No se pudo conectar con Firebase. Intenta de nuevo.');
+        setSplashStatusText('Cargando en modo local...');
+        setTimeout(() => revealGalleryAfterCountdown(), 800);
       }
     }
-
     window.retryInitialCloudLoad = retryInitialCloudLoad;
 
     async function initFirebaseSync() {
-      const activeConfig = getActiveFirebaseConfig();
+      const fb = window._AME_FIREBASE_;
+      if (!fb) {
+        updateFirebaseStatusUI('Modo local (SDK no disponible)', false);
+        revealGalleryAfterCountdown();
+        return { ok: false, reason: 'SDK de Firebase no cargado.' };
+      }
+
+      try {
+        const activeConfig = getActiveFirebaseConfig();
         const app = fb.getApps().length > 0 ? fb.getApps()[0] : fb.initializeApp(activeConfig);
         const db = fb.getFirestore(app);
         const auth = fb.getAuth(app);
@@ -1490,11 +1491,6 @@
             }
 
             cloudState.initialDataLoaded = true;
-            appState.isInitialCloudLoading = false;
-            renderCommissionStatus();
-            renderCategoryFilters();
-            renderGallery();
-            renderCommissionsPage();
             completeSplashWhenReady();
 
             if (appState.isAdminAuthenticated) {
@@ -1507,10 +1503,9 @@
           }
         };
 
-        // Consultar el documento de inmediato en paralelo mientras se autentica
         const readPromise = fb.getDoc ? fb.getDoc(docRef) : Promise.resolve(null);
-        const authPromise = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token)
-          ? fb.signInWithCustomToken(auth, __initial_auth_token)
+        const authPromise = (typeof _initial_auth_token !== 'undefined' && _initial_auth_token)
+          ? fb.signInWithCustomToken(auth, _initial_auth_token)
           : fb.signInAnonymously(auth);
 
         setSplashStatusText('Cargando portfolio...');
@@ -1534,17 +1529,13 @@
             applyRemoteSnapshotData(snap.data());
           } else {
             cloudState.initialDataLoaded = true;
-            appState.isInitialCloudLoading = false;
-            renderCategoryFilters();
-            renderGallery();
-            renderCommissionsPage();
             completeSplashWhenReady();
           }
         } else if (readResult.status === 'rejected') {
           console.warn('Error leyendo estado inicial desde Firestore:', readResult.reason);
           const friendlyErr = formatFirebaseError(readResult.reason);
-          updateFirebaseStatusUI('Error de lectura en Firestore', false);
-          showSplashConnectionError(friendlyErr);
+          updateFirebaseStatusUI('Modo local (sin acceso a Firestore)', false);
+          revealGalleryAfterCountdown();
           return { ok: false, reason: friendlyErr };
         }
 
@@ -1560,7 +1551,6 @@
           (snap) => {
             if (!snap.exists()) {
               cloudState.initialDataLoaded = true;
-              appState.isInitialCloudLoading = false;
               completeSplashWhenReady();
               return;
             }
@@ -1570,10 +1560,9 @@
           },
           (error) => {
             console.warn('Firestore pendiente de reglas de lectura/escritura:', error.code || error.message);
-            const friendlyErr = formatFirebaseError(error);
-            updateFirebaseStatusUI('Faltan permisos en Reglas de Firestore', false);
+            updateFirebaseStatusUI('Modo local (revisar reglas Firestore)', false);
             if (!cloudState.initialDataLoaded) {
-              showSplashConnectionError(friendlyErr);
+              revealGalleryAfterCountdown();
             }
           }
         );
@@ -1583,54 +1572,45 @@
         console.error('Error al inicializar Firebase:', err);
         cloudState.connected = false;
         const friendlyErr = formatFirebaseError(err);
-        updateFirebaseStatusUI('Error al conectar', false);
-        showSplashConnectionError(friendlyErr);
+        updateFirebaseStatusUI('Modo local', false);
+        revealGalleryAfterCountdown();
         return { ok: false, reason: friendlyErr };
       }
     }
-
     window.initFirebaseSync = initFirebaseSync;
 
     async function uploadLargePixelFileToCloud(file, folderName = 'artworks') {
-      const fb = window.__AME_FIREBASE__;
+      const fb = window._AME_FIREBASE_;
       if (!fb || !fb.getStorage || !fb.ref || !fb.uploadBytes || !fb.getDownloadURL) {
         return null;
       }
-
       if (!cloudState.connected) {
         await initFirebaseSync();
       }
-
       const activeConfig = getActiveFirebaseConfig();
       const app = fb.getApps().length > 0 ? fb.getApps()[0] : fb.initializeApp(activeConfig);
       const auth = fb.getAuth(app);
       if (!auth.currentUser) {
         await fb.signInAnonymously(auth);
       }
-
       const storage = fb.getStorage(app, activeConfig?.storageBucket || undefined);
       const safeName = (file.name || 'imagen').replace(/[^a-zA-Z0-9._-]/g, '_');
       const storagePath = `artifacts/ame-sumi-portfolio/${folderName}/${Date.now()}_${safeName}`;
       const fileRef = fb.ref(storage, storagePath);
-
       await fb.uploadBytes(fileRef, file, {
         contentType: file.type || 'image/png'
       });
-
       const downloadUrl = await fb.getDownloadURL(fileRef);
       return downloadUrl;
     }
 
     async function syncStateToFirebase() {
       if (cloudState.isApplyingRemote) return false;
-
-      const fb = window.__AME_FIREBASE__;
+      const fb = window._AME_FIREBASE_;
       if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) {
         return false;
       }
-
       try {
-        // Evitar que una imagen base64 gigante supere el límite de 1 MB de un documento Firestore
         const sanitizeUrlForCloud = (url) => {
           const str = String(url || '');
           if (str.startsWith('data:image/') && !str.startsWith('data:image/svg+xml') && str.length > 750000) {
@@ -1639,7 +1619,6 @@
           return str;
         };
 
-        // Serializar arreglos anidados y limpiar valores undefined para Firestore
         const cleanedPriceLists = (appState.commissionsData.priceLists || []).map(list => ({
           id: String(list.id || ''),
           title: String(list.title || ''),
@@ -1667,9 +1646,10 @@
             imageUrl: sanitizeUrlForCloud(art.imageUrl)
           }))
         ));
-        const safeCategories = JSON.parse(JSON.stringify(appState.categories || []));
 
+        const safeCategories = JSON.parse(JSON.stringify(appState.categories || []));
         const docRef = fb.doc(cloudState.db, ...CLOUD_DOC_PATH);
+
         const payload = {
           categories: safeCategories,
           artworks: safeArtworks,
@@ -1679,9 +1659,7 @@
           updatedAt: Date.now()
         };
 
-        // Guardar reemplazando el documento completo para que eliminaciones y cambios queden permanentes
         await fb.setDoc(docRef, payload);
-
         clearLocalChangesPending();
         cloudState.lastLocalSaveAt = Date.now();
         return true;
@@ -1717,16 +1695,17 @@
     }
 
     async function handlePushLocalToCloud() {
-      // Sincronizar cualquier edición abierta en Admin antes de subir a la nube
       if (appState.isAdminAuthenticated) {
         if (typeof syncTermsFromDOM === 'function') syncTermsFromDOM();
         if (typeof syncPricingListsFromDOM === 'function') syncPricingListsFromDOM();
         if (typeof syncContactSocialsFromDOM === 'function') syncContactSocialsFromDOM();
+
         const willEl = document.getElementById('admin-will-draw-textarea');
         const wontEl = document.getElementById('admin-wont-draw-textarea');
         const emailEl = document.getElementById('admin-contact-email-input');
         const mpEl = document.getElementById('admin-mp-info-input');
         const ppEl = document.getElementById('admin-paypal-info-input');
+
         if (willEl) appState.commissionsData.willDraw = willEl.value.split('\n').map(l => l.trim()).filter(Boolean);
         if (wontEl) appState.commissionsData.wontDraw = wontEl.value.split('\n').map(l => l.trim()).filter(Boolean);
         if (emailEl) appState.commissionsData.contactEmail = emailEl.value.trim();
@@ -1740,7 +1719,6 @@
       }
 
       markLocalChangesPending();
-
       if (!cloudState.connected) {
         const initRes = await initFirebaseSync();
         if (!initRes || !initRes.ok) {
@@ -1778,7 +1756,7 @@
         placeholder: 'https://www.instagram.com/tu_usuario/',
         defaultHandle: '@ame_sumi_7u7',
         actionText: 'Enviar consulta por MD',
-        badgeText: 'Mensaje directo ↗',
+        badgeText: 'Mensaje directo',
         svg: `<svg class="w-4 h-4 text-lavender flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
           <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
@@ -1791,7 +1769,7 @@
         placeholder: 'https://x.com/tu_usuario',
         defaultHandle: '@AmeSumi585',
         actionText: 'Enviar consulta por DM',
-        badgeText: 'Mensaje directo ↗',
+        badgeText: 'Mensaje directo',
         svg: `<svg class="w-3.5 h-3.5 text-lavender flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
           <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
         </svg>`
@@ -1802,7 +1780,7 @@
         placeholder: 'https://www.tiktok.com/@tu_usuario',
         defaultHandle: 'Perfil de TikTok',
         actionText: 'Enviar consulta por mensaje',
-        badgeText: 'Mensaje directo ↗',
+        badgeText: 'Mensaje directo',
         svg: `<svg class="w-4 h-4 text-lavender flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
           <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
         </svg>`
@@ -1813,7 +1791,7 @@
         placeholder: 'https://discord.com/users/... o invitación',
         defaultHandle: 'Servidor / Usuario Discord',
         actionText: 'Contactar por Discord',
-        badgeText: 'Mensaje directo ↗',
+        badgeText: 'Mensaje directo',
         svg: `<svg class="w-4 h-4 text-lavender flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
           <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
         </svg>`
@@ -1824,7 +1802,7 @@
         placeholder: 'https://www.facebook.com/tu_pagina',
         defaultHandle: 'Página de Facebook',
         actionText: 'Enviar mensaje por Facebook',
-        badgeText: 'Mensaje directo ↗',
+        badgeText: 'Mensaje directo',
         svg: `<svg class="w-4 h-4 text-lavender flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
           <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
         </svg>`
@@ -1835,7 +1813,7 @@
         placeholder: 'https://vgen.co/tu_usuario',
         defaultHandle: 'Perfil en VGen',
         actionText: 'Solicitar encargo en VGen',
-        badgeText: 'Encargo directo ↗',
+        badgeText: 'Encargo directo',
         svg: `<svg class="w-4 h-4 text-lavender flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4.5 5.5L12 19.5L19.5 5.5"/>
           <path d="M8.5 5.5L12 12.2L15.5 5.5"/>
@@ -1847,7 +1825,7 @@
         placeholder: 'https://ko-fi.com/tu_usuario',
         defaultHandle: 'Página de Ko-fi',
         actionText: 'Solicitar comisión en Ko-fi',
-        badgeText: 'Encargo directo ↗',
+        badgeText: 'Encargo directo',
         svg: `<svg class="w-4 h-4 text-lavender flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17 8h1.5a2.5 2.5 0 0 1 0 5H17"/>
           <path d="M3 8h14v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
@@ -1857,6 +1835,23 @@
     };
 
     const SOCIAL_PLATFORM_ORDER = ['instagram', 'x', 'tiktok', 'discord', 'facebook', 'vgen', 'kofi'];
+
+    function extractDisplayHandle(platform, url) {
+      const meta = AVAILABLE_SOCIAL_PLATFORMS[platform];
+      const clean = (url || '').trim();
+      if (!clean) return meta ? meta.defaultHandle : 'Enlace pendiente';
+      try {
+        const parsed = new URL(/^https?:\/\//i.test(clean) ? clean : `https://${clean}`);
+        const segments = parsed.pathname.split('/').filter(Boolean);
+        if (segments.length > 0) {
+          const last = segments[segments.length - 1];
+          return last.startsWith('@') ? last : `@${last}`;
+        }
+        return parsed.hostname.replace(/^www\./, '');
+      } catch (_) {
+        return clean;
+      }
+    }
 
     const DEFAULT_COMMISSIONS_DATA = {
       terms: [
@@ -1914,6 +1909,7 @@
           id: 'list-standard',
           title: 'Ilustraciones Estándar',
           subtitle: 'Tarifas base según encuadre y nivel de acabado',
+          referenceImage: '',
           formats: [
             {
               id: 'busto',
@@ -2129,7 +2125,8 @@
       commissionsData: JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA))
     };
 
-    const SPLASH_MAX_WAIT_MS = 60000;
+    // Temporizador breve de bienvenida (2.2 segundos máximo si no responde antes la nube)
+    const SPLASH_MAX_WAIT_MS = 2200;
     let splashTimeoutId = null;
     let splashCountdownIntervalId = null;
     let splashCountdownEndAt = 0;
@@ -2163,6 +2160,7 @@
       clearSplashWaitTimeout();
       clearSplashConnectionError();
       appState.isInitialCloudLoading = false;
+      renderCommissionStatus();
       renderCategoryFilters();
       renderGallery();
       renderCommissionsPage();
@@ -2173,14 +2171,12 @@
       clearSplashWaitTimeout();
       splashCountdownEndAt = Date.now() + SPLASH_MAX_WAIT_MS;
       updateSplashCountdownDisplay();
-
       splashCountdownIntervalId = setInterval(() => {
         updateSplashCountdownDisplay();
         if (Date.now() >= splashCountdownEndAt) {
           revealGalleryAfterCountdown();
         }
-      }, 250);
-
+      }, 200);
       splashTimeoutId = setTimeout(() => {
         revealGalleryAfterCountdown();
       }, SPLASH_MAX_WAIT_MS);
@@ -2208,7 +2204,6 @@
         ...JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA)),
         ...(raw || {})
       };
-
       const legacyRefImg = typeof merged.priceReferenceImage === 'string' ? merged.priceReferenceImage : '';
 
       if (!Array.isArray(merged.terms)) {
@@ -2283,9 +2278,9 @@
       const year = new Date().getFullYear();
       document.querySelectorAll('.js-current-year').forEach(el => el.textContent = year);
 
-      // Mantener la pantalla de bienvenida cubriendo el portfolio mientras se carga Firebase
       appState.isInitialCloudLoading = true;
       setSplashScreenVisible(true);
+      armSplashWaitTimeout();
 
       try {
         const savedArtworks = localStorage.getItem(STORAGE_KEYS.ARTWORKS) || localStorage.getItem(STORAGE_KEYS.LEGACY_ARTWORKS);
@@ -2297,28 +2292,27 @@
         appState.categories = savedCategories ? JSON.parse(savedCategories) : [...DEFAULT_CATEGORIES];
         const parsedArtworks = savedArtworks ? JSON.parse(savedArtworks) : [...DEFAULT_ARTWORKS];
         appState.artworks = parsedArtworks.map(normalizeArtwork);
-
         appState.commissionsOpen = savedCommissions !== null ? JSON.parse(savedCommissions) : true;
         appState.adminPassword = savedPassword || 'amesumi';
+        appState.commissionsData = savedCommData
+          ? normalizeCommissionsData(JSON.parse(savedCommData))
+          : JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA));
+      } catch (err) {
+        console.error('Error cargando estado local, usando valores por defecto:', err);
+        appState.categories = [...DEFAULT_CATEGORIES];
+        appState.artworks = DEFAULT_ARTWORKS.map(normalizeArtwork);
+        appState.commissionsOpen = true;
+        appState.adminPassword = 'amesumi';
+        appState.commissionsData = JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA));
+      }
 
-    function completeSplashWhenReady() {
-      // Mantener la pantalla de bienvenida y el contador hasta que se cumpla 1 minuto
-      if (appState.isInitialCloudLoading) return;
-      if (splashCountdownEndAt && Date.now() < splashCountdownEndAt) return;
-      clearSplashWaitTimeout();
-      clearSplashConnectionError();
-      setSplashScreenVisible(false);
-    }
+      renderCommissionStatus();
+      renderCategoryFilters();
+      renderGallery();
+      renderCommissionsPage();
 
-    async function retryInitialCloudLoad() {
-      appState.isInitialCloudLoading = true;
-      setSplashStatusText('Reintentando conexión...');
-      clearSplashConnectionError();
-      setSplashScreenVisible(true);
-      armSplashWaitTimeout();
-      const res = await initFirebaseSync();
-      if (!res || !res.ok) {
-        setSplashStatusText('Cargando en segundo plano...');
+      if (window.location.hash === '#comisiones') {
+        navigateTo('comisiones', false);
       }
     }
 
@@ -2333,11 +2327,9 @@
         portfolioView.classList.add('hidden');
         commissionsView.classList.remove('hidden');
         commissionsView.classList.add('flex');
-
         toCommWrapper.classList.add('hidden');
         backPortfolioBtn.classList.remove('hidden');
         backPortfolioBtn.classList.add('flex');
-
         document.title = 'Comisiones - Ame Sumi';
         if (updateHash) history.replaceState(null, '', '#comisiones');
         renderCommissionsPage();
@@ -2345,15 +2337,12 @@
         commissionsView.classList.add('hidden');
         commissionsView.classList.remove('flex');
         portfolioView.classList.remove('hidden');
-
         backPortfolioBtn.classList.add('hidden');
         backPortfolioBtn.classList.remove('flex');
         toCommWrapper.classList.remove('hidden');
-
         document.title = 'Ame Sumi - Portfolio Artístico';
         if (updateHash) history.replaceState(null, '', window.location.pathname + window.location.search);
       }
-
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2362,11 +2351,10 @@
         navigateTo('comisiones', false);
       } else {
         navigateTo('portfolio', false);
-      // Mantener la pantalla de bienvenida cubriendo el portfolio mientras se carga Firebase
-      appState.isInitialCloudLoading = true;
-      setSplashScreenVisible(true);
-      armSplashWaitTimeout();
+      }
+    });
 
+    function persistArtworks() {
       try {
         localStorage.setItem(STORAGE_KEYS.ARTWORKS, JSON.stringify(appState.artworks));
         markLocalChangesPending();
@@ -2402,38 +2390,21 @@
       const dot = document.getElementById('commission-status-dot');
       const text = document.getElementById('commission-status-text');
       const badge = document.getElementById('commission-status-badge');
+      const btnOpen = document.getElementById('btn-set-commissions-open');
+      const btnClosed = document.getElementById('btn-set-commissions-closed');
 
       if (appState.commissionsOpen) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-purple-500 shadow-glow-dot-open transition-all duration-300';
-        if (readResult.status === 'fulfilled' && readResult.value) {
-          const snap = readResult.value;
-          if (snap.exists() && !cloudState.hasPendingLocalChanges) {
-            applyRemoteSnapshotData(snap.data());
-          } else {
-            clearSplashWaitTimeout();
-            cloudState.initialDataLoaded = true;
-            renderCommissionStatus();
-            renderCategoryFilters();
-            renderGallery();
-            renderCommissionsPage();
-            completeSplashWhenReady();
-        if (readResult.status === 'fulfilled' && readResult.value) {
-          const snap = readResult.value;
-          if (snap.exists() && !cloudState.hasPendingLocalChanges) {
-            applyRemoteSnapshotData(snap.data());
-          } else {
-            cloudState.initialDataLoaded = true;
-            renderCategoryFilters();
-            renderGallery();
-            renderCommissionsPage();
-            completeSplashWhenReady();
-          }
-        } else if (readResult.status === 'rejected') {
-          console.warn('Error leyendo estado inicial desde Firestore:', readResult.reason);
-          const friendlyErr = formatFirebaseError(readResult.reason);
-          updateFirebaseStatusUI('Error de lectura en Firestore', false);
-          return { ok: false, reason: friendlyErr };
-        }
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-purple-500 shadow-glow-dot-open transition-all duration-300';
+        if (text) text.textContent = 'Comisiones abiertas';
+        if (badge) badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-void/90 border border-purple-500/35 text-xs sm:text-sm font-medium transition-all duration-300';
+        if (btnOpen) btnOpen.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 bg-purple-950/80 text-lilac border border-purple-500/40 transition-all';
+        if (btnClosed) btnClosed.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 text-lavender/60 hover:text-lilac transition-all';
+      } else {
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 shadow-glow-dot-closed transition-all duration-300';
+        if (text) text.textContent = 'Comisiones cerradas';
+        if (badge) badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-void/90 border border-red-500/35 text-xs sm:text-sm font-medium transition-all duration-300';
+        if (btnClosed) btnClosed.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 bg-red-950/70 text-red-200 border border-red-500/40 transition-all';
+        if (btnOpen) btnOpen.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 text-lavender/60 hover:text-lilac transition-all';
       }
 
       renderCommissionsContactAndLock();
@@ -2592,24 +2563,7 @@
         }
       }
 
-          (error) => {
-            console.warn('Firestore pendiente de reglas de lectura/escritura:', error.code || error.message);
-            const friendlyErr = formatFirebaseError(error);
-            updateFirebaseStatusUI('Faltan permisos en Reglas de Firestore', false);
-            if (!cloudState.initialDataLoaded) {
-              setSplashStatusText('Reintentando sincronización...');
-            }
-          }
-        );
-
-        return { ok: true };
-      } catch (err) {
-        console.error('Error al inicializar Firebase:', err);
-        cloudState.connected = false;
-        const friendlyErr = formatFirebaseError(err);
-        updateFirebaseStatusUI('Error al conectar', false);
-        return { ok: false, reason: friendlyErr };
-      }
+      renderCommissionsContactAndLock();
     }
 
     function normalizeExternalUrl(url) {
@@ -2683,7 +2637,6 @@
       const socialCardsHtml = socials.map(item => {
         const meta = AVAILABLE_SOCIAL_PLATFORMS[item.platform];
         if (!meta) return '';
-
         const href = normalizeExternalUrl(item.url);
         const hasUrl = Boolean(href);
         const handleText = extractDisplayHandle(item.platform, item.url);
@@ -2715,7 +2668,6 @@
     function copyContactEmail() {
       const email = (appState.commissionsData.contactEmail || '').trim();
       if (!email) return;
-
       const tempInput = document.createElement('input');
       tempInput.value = email;
       document.body.appendChild(tempInput);
@@ -2732,13 +2684,11 @@
     function renderCategoryFilters() {
       const container = document.getElementById('category-filters');
       const allCategories = ['Todo', ...appState.categories];
-
       container.innerHTML = allCategories.map(cat => {
         const isActive = appState.selectedCategory === cat;
         const activeClasses = isActive
           ? 'bg-violetAccent text-white border-lavender/40 shadow-glow-purple'
           : 'bg-void/90 text-lavender/75 hover:text-lilac hover:bg-twilight border-twilight';
-
         return `
           <button type="button"
                   onclick="selectCategory('${escapeHtml(cat)}')"
@@ -2763,18 +2713,6 @@
       const grid = document.getElementById('gallery-grid');
       const emptyState = document.getElementById('empty-gallery-state');
       const counter = document.getElementById('artwork-counter');
-
-      if (appState.isInitialCloudLoading) {
-        emptyState.classList.add('hidden');
-        counter.textContent = 'Cargando...';
-        grid.innerHTML = `
-          <div class="col-span-full py-24 flex flex-col items-center justify-center gap-3 text-lavender/70">
-            <span class="w-6 h-6 rounded-full border-2 border-lavender/30 border-t-lavender animate-spin"></span>
-            <span class="text-xs tracking-wide">Cargando portfolio de Ame Sumi...</span>
-          </div>
-        `;
-        return;
-      }
 
       const filtered = appState.selectedCategory === 'Todo'
         ? appState.artworks
@@ -2836,7 +2774,6 @@
       `).join('');
 
       desc.textContent = art.description || 'Sin descripción adicional.';
-
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.body.style.overflow = 'hidden';
@@ -2918,13 +2855,11 @@
           fbInput.value = JSON.stringify(activeCfg, null, 2);
         }
       }
-
       switchAdminTab(appState.activeAdminTab || 'gallery');
     }
 
     function switchAdminTab(tabName) {
       appState.activeAdminTab = tabName;
-
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
         const isTarget = btn.getAttribute('data-admin-tab') === tabName;
         if (isTarget) {
@@ -2937,7 +2872,6 @@
       document.querySelectorAll('.admin-tab-panel').forEach(panel => {
         panel.classList.add('hidden');
       });
-
       const activePanel = document.getElementById(`admin-tab-${tabName}`);
       if (activePanel) activePanel.classList.remove('hidden');
     }
@@ -2977,14 +2911,12 @@
       const titleInputs = document.querySelectorAll('.admin-term-title-input');
       const contentAreas = document.querySelectorAll('.admin-term-textarea');
       if (!titleInputs.length) return;
-
       titleInputs.forEach(input => {
         const idx = parseInt(input.getAttribute('data-term-index'), 10);
         if (appState.commissionsData.terms[idx]) {
           appState.commissionsData.terms[idx].title = input.value.trim();
         }
       });
-
       contentAreas.forEach(area => {
         const idx = parseInt(area.getAttribute('data-term-index'), 10);
         if (appState.commissionsData.terms[idx]) {
@@ -2996,8 +2928,8 @@
     function renderAdminTermsFields() {
       const termsFields = document.getElementById('admin-terms-fields');
       if (!termsFields) return;
-
       const terms = appState.commissionsData.terms || [];
+
       if (terms.length === 0) {
         termsFields.innerHTML = `
           <div class="col-span-full py-6 text-center text-xs text-lavender/50 border border-dashed border-twilight rounded-xl">
@@ -3063,6 +2995,7 @@
         const titleEl = document.querySelector(`.admin-list-title[data-list-idx="${listIdx}"]`);
         const subEl = document.querySelector(`.admin-list-subtitle[data-list-idx="${listIdx}"]`);
         const imgEl = document.querySelector(`.admin-list-img-url[data-list-idx="${listIdx}"]`);
+
         if (titleEl) list.title = titleEl.value.trim();
         if (subEl) list.subtitle = subEl.value.trim();
         if (imgEl) list.referenceImage = imgEl.value.trim();
@@ -3088,8 +3021,8 @@
     function renderAdminPricingLists() {
       const container = document.getElementById('admin-pricing-lists-container');
       if (!container) return;
-
       const lists = appState.commissionsData.priceLists || [];
+
       if (lists.length === 0) {
         container.innerHTML = `
           <div class="py-8 text-center text-xs text-lavender/50 border border-dashed border-twilight rounded-2xl">
@@ -3125,7 +3058,6 @@
                          class="admin-list-subtitle w-full px-3 py-1.5 rounded-xl bg-obsidian border border-twilight focus:border-lavender focus:outline-none text-xs text-lilac">
                 </div>
               </div>
-
               <div class="flex items-center gap-2 self-end sm:self-center">
                 <button type="button"
                         onclick="addFormatToList(${listIdx})"
@@ -3203,7 +3135,6 @@
                            value="${escapeHtml(fmt.subtitle || '')}"
                            placeholder="Descripción del encuadre"
                            class="admin-fmt-subtitle w-full px-2.5 py-1 rounded-lg bg-void border border-twilight focus:border-lavender focus:outline-none text-[11px] text-lavender/80">
-
                     <div class="space-y-2 pt-2 border-t border-twilight/70">
                       ${(fmt.rows || []).map((row, rowIdx) => `
                         <div class="p-2 rounded-lg bg-void/90 border border-twilight/70 space-y-1.5">
@@ -3244,7 +3175,6 @@
                       `).join('')}
                     </div>
                   </div>
-
                   <button type="button"
                           onclick="addRowToFormat(${listIdx}, ${fmtIdx})"
                           class="w-full py-1.5 rounded-lg bg-twilight/70 hover:bg-twilight text-[11px] text-lavender hover:text-lilac border border-violetAccent/30 transition-colors">
@@ -3287,7 +3217,7 @@
       if (url) {
         box.innerHTML = `<img src="${escapeHtml(url)}" alt="Vista previa" class="max-h-full max-w-full object-contain rounded-lg">`;
       } else {
-        box.innerHTML = `<span class="text-[11px] text-lavender/45">Sin imagen cargada para esta lista</span>`;
+        box.innerHTML = '<span class="text-[11px] text-lavender/45">Sin imagen cargada para esta lista</span>';
       }
     }
 
@@ -3365,12 +3295,10 @@
         showToast('Se alcanzó el límite máximo de 7 redes sociales.', 'error');
         return;
       }
-
       if (activeSocials.some(s => s.platform === platformId)) {
         showToast('Esa red social ya está agregada.', 'error');
         return;
       }
-
       activeSocials.push({ platform: platformId, url: '' });
       renderAdminContactSocials();
       showToast(`${AVAILABLE_SOCIAL_PLATFORMS[platformId].name} agregada`, 'info');
@@ -3420,7 +3348,6 @@
       const presetNames = ['Busto', 'Medio cuerpo', 'Cuerpo completo'];
       const usedNames = list.formats.map(f => f.name.toLowerCase());
       const suggested = presetNames.find(p => !usedNames.includes(p.toLowerCase())) || 'Nuevo formato';
-
       list.formats.push({
         id: 'fmt-' + Date.now(),
         name: suggested,
@@ -3498,7 +3425,6 @@
       const input = document.getElementById('new-admin-password');
       const newPass = input.value.trim();
       if (newPass.length < 4) return;
-
       appState.adminPassword = newPass;
       localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, newPass);
       markLocalChangesPending();
@@ -3556,7 +3482,6 @@
     function startEditCategory(index) {
       const oldName = appState.categories[index];
       if (!oldName) return;
-
       const listContainer = document.getElementById('admin-categories-list');
       const chips = listContainer.children;
       if (!chips[index]) return;
@@ -3567,7 +3492,7 @@
                  id="edit-cat-inline-input-${index}"
                  value="${escapeHtml(oldName)}"
                  maxlength="24"
-                 onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedCategory(${index});} if(event.key==='Escape'){renderAdminCategories();}"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault(); saveEditedCategory(${index});} if(event.key==='Escape'){renderAdminCategories();}"
                  class="w-28 bg-transparent focus:outline-none text-xs text-white">
           <button type="button"
                   onclick="saveEditedCategory(${index})"
@@ -3592,13 +3517,11 @@
       const oldName = appState.categories[index];
       const inputEl = document.getElementById(`edit-cat-inline-input-${index}`);
       if (!oldName || !inputEl) return;
-
       const newName = inputEl.value.trim();
       if (!newName) {
         renderAdminCategories();
         return;
       }
-
       if (newName.toLowerCase() === 'todo' ||
           appState.categories.some((c, i) => i !== index && c.toLowerCase() === newName.toLowerCase())) {
         showToast('Ya existe una categoría con ese nombre.', 'error');
@@ -3716,12 +3639,10 @@
 
           let quality = 0.85;
           let outputUrl = canvas.toDataURL('image/jpeg', quality);
-
           while (outputUrl.length > 650000 && quality > 0.45) {
             quality -= 0.1;
             outputUrl = canvas.toDataURL('image/jpeg', quality);
           }
-
           callback(outputUrl);
         };
         img.src = e.target.result;
@@ -3732,14 +3653,12 @@
     function handleImageFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-
       if (!file.type.startsWith('image/')) {
         showToast('Por favor selecciona un archivo de imagen válido.', 'error');
         return;
       }
 
-      showToast('Subiendo imagen en alta resolución...', 'info');
-
+      showToast('Procesando imagen...', 'info');
       uploadLargePixelFileToCloud(file, 'gallery')
         .then((cloudUrl) => {
           if (cloudUrl) {
@@ -3751,14 +3670,15 @@
           optimizeImageFile(file, (optimizedUrl) => {
             document.getElementById('art-url-input').value = optimizedUrl;
             updateFormImagePreview(optimizedUrl);
+            showToast('Imagen optimizada y lista para guardar', 'success');
           });
         })
         .catch((err) => {
-          console.warn('Storage no disponible o pendiente de activar, usando respaldo local:', err);
+          console.warn('Storage no disponible, usando respaldo local:', err);
           optimizeImageFile(file, (optimizedUrl) => {
             document.getElementById('art-url-input').value = optimizedUrl;
             updateFormImagePreview(optimizedUrl);
-            showToast('Guardada localmente (activa Storage en Firebase para archivos muy pesados)', 'info');
+            showToast('Imagen guardada localmente', 'info');
           });
         });
     }
@@ -3767,8 +3687,7 @@
       const file = event.target.files[0];
       if (!file || !file.type.startsWith('image/')) return;
 
-      showToast('Subiendo imagen de referencia...', 'info');
-
+      showToast('Procesando imagen de referencia...', 'info');
       uploadLargePixelFileToCloud(file, 'pricing_refs')
         .then((cloudUrl) => {
           const finalUrl = cloudUrl || '';
@@ -3789,6 +3708,7 @@
               appState.commissionsData.priceLists[listIdx].referenceImage = dataUrl;
             }
             updateListRefImgPreview(listIdx, dataUrl);
+            showToast('Imagen de referencia lista', 'success');
           });
         })
         .catch((err) => {
@@ -3800,13 +3720,13 @@
               appState.commissionsData.priceLists[listIdx].referenceImage = dataUrl;
             }
             updateListRefImgPreview(listIdx, dataUrl);
+            showToast('Imagen de referencia lista', 'info');
           });
         });
     }
 
     function handleSaveArtwork(event) {
       event.preventDefault();
-
       const editId = document.getElementById('edit-artwork-id').value;
       const title = document.getElementById('art-title-input').value.trim();
       const selectedCategories = getSelectedFormCategories();
@@ -3817,7 +3737,6 @@
         showToast('Por favor completa el título y la imagen de la obra.', 'error');
         return;
       }
-
       if (selectedCategories.length === 0) {
         showToast('Selecciona al menos una categoría para la ilustración.', 'error');
         return;
@@ -3947,6 +3866,7 @@
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
+
       const toast = document.createElement('div');
       const borderColor = type === 'error'
         ? 'border-red-500/50 text-red-200'
