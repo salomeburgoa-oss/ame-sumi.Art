@@ -432,7 +432,7 @@
         </div>
 
         <div id="commissions-terms-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Los 6 apartados se renderizan dinámicamente desde el estado editable -->
+          <!-- Los apartados se renderizan dinámicamente desde el estado editable -->
         </div>
       </section>
 
@@ -540,14 +540,9 @@
           </div>
         </div>
 
-        <!-- Espacio para imagen de referencia de la tabla de precios -->
-        <div id="price-reference-image-container" class="hidden">
-          <!-- Ahora cada lista de precios renderiza su propia imagen de referencia encima de sus tablas -->
-        </div>
-
         <!-- Listas de precios organizadas y separadas visualmente -->
         <div id="pricing-categories-grid" class="space-y-12">
-          <!-- Listas de precios independientes (cada una con su imagen de referencia y hasta 3 formatos) renderizadas dinámicamente -->
+          <!-- Listas de precios independientes renderizadas dinámicamente -->
         </div>
       </section>
 
@@ -573,7 +568,7 @@
 
         <!-- Medios de contacto: Correo electrónico + Redes sociales configuradas -->
         <div id="contact-methods-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Renderizado dinámicamente desde renderCommissionsContactAndLock() -->
+          <!-- Renderizado dinámicamente -->
         </div>
       </section>
     </main>
@@ -667,11 +662,8 @@
 
       <!-- Panel lateral discreto de detalles -->
       <div class="w-full md:w-80 lg:w-96 p-5 sm:p-6 bg-void border-t md:border-t-0 md:border-l border-twilight flex flex-col justify-between overflow-y-auto max-h-[35vh] md:max-h-[92vh]">
-        <!-- Cabecera del panel lateral discreto de detalles -->
         <div>
-          <div id="lightbox-categories" class="flex flex-wrap gap-1.5 mb-3">
-            <!-- Categorías de la obra -->
-          </div>
+          <div id="lightbox-categories" class="flex flex-wrap gap-1.5 mb-3"></div>
           <h2 id="lightbox-title" class="font-serif text-2xl sm:text-3xl font-semibold text-lilac leading-snug mb-3">
             Título de la obra
           </h2>
@@ -680,7 +672,6 @@
           </p>
         </div>
 
-        <!-- Opción clara para cerrar y regresar a la galería -->
         <div class="pt-6 mt-6 border-t border-twilight/70">
           <button type="button"
                   onclick="closeLightbox()"
@@ -753,7 +744,7 @@
       <!-- VISTA B: DASHBOARD DE ADMINISTRACIÓN CON PESTAÑAS -->
       <div id="admin-dashboard-view" class="hidden flex-1 flex flex-col overflow-hidden">
 
-        <!-- Barra superior de estado global de comisiones (siempre visible en el panel) -->
+        <!-- Barra superior de estado global de comisiones -->
         <div class="px-5 py-3.5 bg-obsidian/90 border-b border-twilight flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span class="text-xs font-medium text-lavender">Estado público de comisiones:</span>
           <div class="flex items-center gap-2 bg-void p-1 rounded-xl border border-twilight self-start sm:self-auto">
@@ -798,7 +789,6 @@
 
           <!-- PESTAÑA 1: GALERÍA Y CATEGORÍAS -->
           <div id="admin-tab-gallery" class="admin-tab-panel space-y-6">
-            <!-- Gestión de categorías -->
             <div class="p-5 rounded-2xl bg-obsidian/70 border border-twilight space-y-4">
               <div>
                 <h3 class="text-sm font-semibold text-lilac">Categorías de la Galería</h3>
@@ -820,7 +810,6 @@
               <div id="admin-categories-list" class="flex flex-wrap gap-2 pt-1"></div>
             </div>
 
-            <!-- Agregar o editar ilustración -->
             <div class="p-5 rounded-2xl bg-obsidian/70 border border-twilight space-y-4">
               <div class="flex items-center justify-between">
                 <h3 id="artwork-form-title" class="text-sm font-semibold text-lilac">Agregar Nueva Ilustración</h3>
@@ -848,9 +837,7 @@
                   <div>
                     <label class="block text-xs text-lavender/80 mb-1.5">Categorías (puedes seleccionar una o varias) *</label>
                     <div id="art-categories-checkboxes"
-                         class="flex flex-wrap gap-2 p-2.5 rounded-xl bg-void border border-twilight max-h-32 overflow-y-auto">
-                      <!-- Checkboxes múltiples renderizados desde JS -->
-                    </div>
+                         class="flex flex-wrap gap-2 p-2.5 rounded-xl bg-void border border-twilight max-h-32 overflow-y-auto"></div>
                   </div>
 
                   <div>
@@ -897,7 +884,6 @@
               </form>
             </div>
 
-            <!-- Listado de obras existentes -->
             <div class="p-5 rounded-2xl bg-obsidian/70 border border-twilight space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="text-sm font-semibold text-lilac">Ilustraciones Publicadas (<span id="admin-art-count">0</span>)</h3>
@@ -911,7 +897,7 @@
             </div>
           </div>
 
-          <!-- PESTAÑA 2: TÉRMINOS Y CONDICIONES (DINÁMICOS: AGREGAR, EDITAR TÍTULO/CONTENIDO Y ELIMINAR) -->
+          <!-- PESTAÑA 2: TÉRMINOS Y CONDICIONES -->
           <div id="admin-tab-terms" class="admin-tab-panel hidden space-y-5">
             <form onsubmit="handleSaveTerms(event)" class="p-5 rounded-2xl bg-obsidian/70 border border-twilight space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -928,9 +914,7 @@
                 </button>
               </div>
 
-              <div id="admin-terms-fields" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Campos generados dinámicamente para cada término -->
-              </div>
+              <div id="admin-terms-fields" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
               <div class="flex justify-end pt-2">
                 <button type="submit" class="px-5 py-2.5 rounded-xl bg-violetAccent hover:bg-violetAccent/90 text-white text-xs sm:text-sm font-medium transition-all shadow-glow-purple">
@@ -943,7 +927,6 @@
           <!-- PESTAÑA 3: LISTAS DE PRECIOS INDEPENDIENTES E IMAGEN DE REFERENCIA -->
           <div id="admin-tab-pricing" class="admin-tab-panel hidden space-y-6">
             <form onsubmit="handleSavePricingAndImage(event)" class="space-y-6">
-              <!-- Gestión de Listas de Precios Independientes -->
               <div class="p-5 rounded-2xl bg-obsidian/70 border border-twilight space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
@@ -959,9 +942,7 @@
                   </button>
                 </div>
 
-                <div id="admin-pricing-lists-container" class="space-y-6">
-                  <!-- Listas de precios independientes generadas dinámicamente -->
-                </div>
+                <div id="admin-pricing-lists-container" class="space-y-6"></div>
 
                 <div class="flex justify-end pt-2 border-t border-twilight/70">
                   <button type="submit" class="px-5 py-2.5 rounded-xl bg-violetAccent hover:bg-violetAccent/90 text-white text-xs sm:text-sm font-medium transition-all shadow-glow-purple">
@@ -972,10 +953,9 @@
             </form>
           </div>
 
-          <!-- PESTAÑA 4: SERVICIOS (QUÉ DIBUJO / NO DIBUJO), MÉTODOS DE PAGO Y CONTACTO -->
+          <!-- PESTAÑA 4: SERVICIOS, MÉTODOS DE PAGO Y CONTACTO -->
           <div id="admin-tab-services" class="admin-tab-panel hidden space-y-6">
             <form onsubmit="handleSaveServicesAndContact(event)" class="space-y-6">
-              <!-- Qué dibujo / Qué no dibujo -->
               <div class="p-5 rounded-2xl bg-obsidian/70 border border-twilight space-y-4">
                 <div>
                   <h3 class="text-sm font-semibold text-lilac">Qué dibujo y qué no dibujo</h3>
@@ -997,7 +977,6 @@
                 </div>
               </div>
 
-              <!-- Datos de pago y Correo de contacto -->
               <div class="p-5 rounded-2xl bg-obsidian/70 border border-twilight space-y-4">
                 <h3 class="text-sm font-semibold text-lilac">Datos de Pago y Correo de Contacto</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1025,7 +1004,6 @@
                 </div>
               </div>
 
-              <!-- Redes Sociales de Contacto Directo (Máximo 7 plataformas predefinidas, sin duplicados) -->
               <div class="p-5 rounded-2xl bg-obsidian/70 border border-twilight space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
@@ -1047,9 +1025,7 @@
                   </div>
                 </div>
 
-                <div id="admin-contact-socials-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <!-- Tarjetas editables de redes sociales activas -->
-                </div>
+                <div id="admin-contact-socials-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
                 <div class="flex justify-end pt-2 border-t border-twilight/70">
                   <button type="submit" class="px-5 py-2.5 rounded-xl bg-violetAccent hover:bg-violetAccent/90 text-white text-xs sm:text-sm font-medium transition-all shadow-glow-purple">
@@ -1081,7 +1057,6 @@
               </form>
             </div>
 
-            <!-- Sincronización en la nube con Firebase -->
             <div class="p-5 rounded-2xl bg-obsidian/70 border border-violetAccent/35 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
@@ -1099,15 +1074,7 @@
                 <label class="block text-xs text-lavender/80">Configuración de tu app Firebase (JSON o bloque <code>firebaseConfig</code>)</label>
                 <textarea id="admin-firebase-config-input"
                           rows="5"
-                          placeholder='Pega aquí tu configuración de Firebase, por ejemplo:
-{
-  "apiKey": "AIza...",
-  "authDomain": "tu-proyecto.firebaseapp.com",
-  "projectId": "tu-proyecto",
-  "storageBucket": "tu-proyecto.firebasestorage.app",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}'
+                          placeholder='Pega aquí tu configuración de Firebase'
                           class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-twilight focus:border-lavender focus:outline-none text-xs font-mono text-lilac placeholder-lavender/30"></textarea>
               </div>
 
@@ -1147,15 +1114,13 @@
        7. LÓGICA JAVASCRIPT COMPLETA (NAVEGACIÓN, ESTADO Y PERSISTENCIA)
        ============================================================ -->
   <script type="module">
-    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Exponer utilidades de Firebase al ámbito global para las acciones del panel Admin
     window.__AME_FIREBASE__ = {
       initializeApp,
       getApps,
-      deleteApp,
       getAuth,
       signInAnonymously,
       signInWithCustomToken,
@@ -1175,7 +1140,7 @@
   </script>
 
   <script>
-    // Claves de almacenamiento en localStorage (v2 con soporte para listas independientes, categorías múltiples y Firebase)
+    // Claves de almacenamiento en localStorage
     const STORAGE_KEYS = {
       ARTWORKS: 'amesumi_portfolio_artworks_v2',
       CATEGORIES: 'amesumi_portfolio_categories_v2',
@@ -1198,15 +1163,14 @@
       connected: false
     };
 
+    // Ruta de 6 segmentos exigida por Firestore (colección/documento/colección/documento/colección/documento)
     const CLOUD_DOC_PATH = ['artifacts', 'ame-sumi-portfolio', 'public', 'data', 'portfolio_state', 'main'];
 
     function parseFirebaseConfigInput(rawText) {
       if (!rawText || !rawText.trim()) return null;
       let cleaned = rawText.trim();
-      // Permitir pegar "const firebaseConfig = { ... };" o JSON puro
       cleaned = cleaned.replace(/^(?:export\s+)?(?:const|let|var)\s+firebaseConfig\s*=\s*/i, '');
       cleaned = cleaned.replace(/;\s*$/, '');
-      // Convertir claves sin comillas y comillas simples a JSON válido si hace falta
       try {
         return JSON.parse(cleaned);
       } catch (_) {
@@ -1234,7 +1198,6 @@
           console.error('Configuración guardada de Firebase inválida:', e);
         }
       }
-      // Configuración por defecto del proyecto Firebase de Ame Sumi
       return {
         apiKey: "AIzaSyCEKb1gLL3VreRDMIbPeoW9vDT-UOmcG-8",
         authDomain: "ame-sumi-comiciones.firebaseapp.com",
@@ -1457,7 +1420,6 @@
 
     const MAX_FORMATS_PER_LIST = 3;
 
-    // Catálogo cerrado de 7 plataformas permitidas en Contacto Directo (con sus logos SVG detallados)
     const AVAILABLE_SOCIAL_PLATFORMS = {
       instagram: {
         id: 'instagram',
@@ -1545,7 +1507,6 @@
 
     const SOCIAL_PLATFORM_ORDER = ['instagram', 'x', 'tiktok', 'discord', 'facebook', 'vgen', 'kofi'];
 
-    // Datos iniciales por defecto de la página de Comisiones
     const DEFAULT_COMMISSIONS_DATA = {
       terms: [
         {
@@ -1640,7 +1601,6 @@
       ]
     };
 
-    // Generador de ilustraciones artísticas SVG vectoriales (estética oscura/violeta para el estado inicial)
     function createArtisticSVG(variant) {
       const svgs = {
         eclipse: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
@@ -1805,7 +1765,6 @@
       }
     ];
 
-    // Estado global de la aplicación
     let appState = {
       artworks: [],
       categories: [],
@@ -1818,7 +1777,6 @@
       commissionsData: JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA))
     };
 
-    // Normalizador de categorías por obra (soporta tanto formato nuevo categories[] como legado category)
     function normalizeArtwork(art) {
       let cats = [];
       if (Array.isArray(art.categories) && art.categories.length > 0) {
@@ -1836,7 +1794,6 @@
       };
     }
 
-    // Normalizador de datos de comisiones (migra pricing[] antiguo y priceReferenceImage global a cada lista)
     function normalizeCommissionsData(raw) {
       const merged = {
         ...JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA)),
@@ -1872,7 +1829,6 @@
         }));
       }
 
-      // Normalizar redes sociales de contacto directo (máximo 7, solo plataformas válidas y sin duplicados)
       if (!Array.isArray(merged.contactSocials)) {
         merged.contactSocials = JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA.contactSocials));
       } else {
@@ -1889,9 +1845,6 @@
       return merged;
     }
 
-    // ============================================================
-    // INICIALIZACIÓN Y NAVEGACIÓN ENTRE PÁGINAS
-    // ============================================================
     function initApp() {
       const year = new Date().getFullYear();
       document.querySelectorAll('.js-current-year').forEach(el => el.textContent = year);
@@ -1928,7 +1881,6 @@
       renderGallery();
       renderCommissionsPage();
 
-      // Detectar si se ingresó directamente por hash #comisiones
       if (window.location.hash === '#comisiones') {
         navigateTo('comisiones', false);
       } else {
@@ -2007,9 +1959,6 @@
       }
     }
 
-    // ============================================================
-    // RENDERIZADO DE ESTADO DE COMISIONES (AMBAS PÁGINAS)
-    // ============================================================
     function renderCommissionStatus() {
       const dot = document.getElementById('commission-status-dot');
       const text = document.getElementById('commission-status-text');
@@ -2029,7 +1978,6 @@
         badge.classList.add('border-red-900/50');
       }
 
-      // Actualizar también botones del panel admin
       const btnOpen = document.getElementById('btn-set-commissions-open');
       const btnClosed = document.getElementById('btn-set-commissions-closed');
       if (btnOpen && btnClosed) {
@@ -2042,17 +1990,12 @@
         }
       }
 
-      // Sincronizar bloqueo en la página de Comisiones
       renderCommissionsContactAndLock();
     }
 
-    // ============================================================
-    // RENDERIZADO DE LA PÁGINA DE COMISIONES
-    // ============================================================
     function renderCommissionsPage() {
       const data = appState.commissionsData;
 
-      // 1. Términos y condiciones (6 apartados)
       const termsGrid = document.getElementById('commissions-terms-grid');
       if (termsGrid) {
         termsGrid.innerHTML = data.terms.map((term, index) => `
@@ -2066,7 +2009,6 @@
         `).join('');
       }
 
-      // 2. Qué dibujo y qué no dibujo
       const willDrawList = document.getElementById('commissions-will-draw-list');
       const wontDrawList = document.getElementById('commissions-wont-draw-list');
 
@@ -2088,7 +2030,6 @@
         `).join('');
       }
 
-      // 3. Métodos de pago (detalles editables)
       const mpBox = document.getElementById('mp-payment-details-box');
       const ppBox = document.getElementById('paypal-payment-details-box');
       if (mpBox) {
@@ -2098,7 +2039,6 @@
         ppBox.textContent = data.paymentDetails?.paypal || 'El enlace o factura de PayPal se envía al confirmar el pedido.';
       }
 
-      // 4 & 5. Listas de precios independientes (cada una con su propia imagen de referencia encima y hasta 3 formatos)
       const pricingGrid = document.getElementById('pricing-categories-grid');
       if (pricingGrid) {
         const lists = data.priceLists || [];
@@ -2206,11 +2146,9 @@
         }
       }
 
-      // 6. Contacto y estado de bloqueo
       renderCommissionsContactAndLock();
     }
 
-    // Extrae un identificador legible (@usuario o dominio) desde la URL pegada
     function extractDisplayHandle(platformId, url) {
       const meta = AVAILABLE_SOCIAL_PLATFORMS[platformId];
       const clean = (url || '').trim();
@@ -2258,7 +2196,6 @@
         lockNotice.classList.remove('hidden');
       }
 
-      // Tarjeta 1: Correo electrónico (siempre presente con el mismo diseño)
       const emailDisplayHtml = email
         ? `<span class="font-mono text-lilac select-all">${escapeHtml(email)}</span>`
         : `<span class="text-lavender/55 italic">Correo electrónico pendiente de configuración</span>`;
@@ -2302,7 +2239,6 @@
         </div>
       `;
 
-      // Tarjetas de redes sociales configuradas (conservando exactamente el estilo y sus logotipos originales)
       const socialCardsHtml = socials.map(item => {
         const meta = AVAILABLE_SOCIAL_PLATFORMS[item.platform];
         if (!meta) return '';
@@ -2352,9 +2288,6 @@
       document.body.removeChild(tempInput);
     }
 
-    // ============================================================
-    // RENDERIZADO DE LA GALERÍA PRINCIPAL
-    // ============================================================
     function renderCategoryFilters() {
       const container = document.getElementById('category-filters');
       const allCategories = ['Todo', ...appState.categories];
@@ -2428,9 +2361,6 @@
       }).join('');
     }
 
-    // ============================================================
-    // VISTA AMPLIADA (LIGHTBOX / MODAL)
-    // ============================================================
     function openLightbox(artworkId) {
       const art = appState.artworks.find(a => a.id === artworkId);
       if (!art) return;
@@ -2472,9 +2402,6 @@
       }
     }
 
-    // ============================================================
-    // PANEL PRIVADO DE ADMINISTRACIÓN (TABS Y EDICIÓN COMPLETA)
-    // ============================================================
     function openAdminModal() {
       const modal = document.getElementById('admin-modal');
       modal.classList.remove('hidden');
@@ -2564,14 +2491,9 @@
 
     function populateAdminCommissionsForms() {
       const data = appState.commissionsData;
-
-      // 1. Campos de Términos y Condiciones (Título y Contenido editables + Agregar/Eliminar)
       renderAdminTermsFields();
-
-      // 2. Listas de precios independientes (cada una con su imagen de referencia, hasta 3 formatos y filas editables)
       renderAdminPricingLists();
 
-      // 3. Servicios, métodos de pago y correo
       const willDrawArea = document.getElementById('admin-will-draw-textarea');
       const wontDrawArea = document.getElementById('admin-wont-draw-textarea');
       const emailInput = document.getElementById('admin-contact-email-input');
@@ -2587,7 +2509,6 @@
       renderAdminContactSocials();
     }
 
-    // Sincronizar enlaces actuales de las redes en el DOM antes de agregar/quitar
     function syncContactSocialsFromDOM() {
       const inputs = document.querySelectorAll('.admin-social-url-input');
       if (!inputs.length) return;
@@ -2599,9 +2520,6 @@
       });
     }
 
-    // ============================================================
-    // EDITOR DINÁMICO DE TÉRMINOS Y CONDICIONES (ADMIN)
-    // ============================================================
     function syncTermsFromDOM() {
       const titleInputs = document.querySelectorAll('.admin-term-title-input');
       const contentAreas = document.querySelectorAll('.admin-term-textarea');
@@ -2686,9 +2604,6 @@
       showToast('Términos y condiciones actualizados', 'success');
     }
 
-    // ============================================================
-    // EDITOR DE LISTAS DE PRECIOS E IMAGEN DE REFERENCIA (ADMIN)
-    // ============================================================
     function syncPricingListsFromDOM() {
       const lists = appState.commissionsData.priceLists || [];
       lists.forEach((list, listIdx) => {
@@ -2738,7 +2653,6 @@
 
         return `
           <div class="p-4 sm:p-5 rounded-2xl bg-void border border-violetAccent/35 space-y-4">
-            <!-- Cabecera de la lista -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-twilight">
               <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
@@ -2777,7 +2691,6 @@
               </div>
             </div>
 
-            <!-- Imagen de referencia única de esta lista -->
             <div class="p-3.5 rounded-xl bg-obsidian/80 border border-twilight space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-medium text-lilac">Imagen de referencia de esta lista (parte superior)</span>
@@ -2813,7 +2726,6 @@
               </div>
             </div>
 
-            <!-- Formatos dentro de esta lista (máximo 3) -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
               ${formats.map((fmt, fmtIdx) => `
                 <div class="p-3.5 rounded-xl bg-obsidian/90 border border-twilight space-y-3 flex flex-col justify-between">
@@ -2839,7 +2751,6 @@
                            placeholder="Descripción del encuadre"
                            class="admin-fmt-subtitle w-full px-2.5 py-1 rounded-lg bg-void border border-twilight focus:border-lavender focus:outline-none text-[11px] text-lavender/80">
 
-                    <!-- Filas horizontales de Tipo de dibujo + Precios -->
                     <div class="space-y-2 pt-2 border-t border-twilight/70">
                       ${(fmt.rows || []).map((row, rowIdx) => `
                         <div class="p-2 rounded-lg bg-void/90 border border-twilight/70 space-y-1.5">
@@ -2917,22 +2828,6 @@
       showToast('Nueva lista de precios creada', 'info');
     }
 
-    function handleListRefFileUpload(event, listIdx) {
-      const file = event.target.files[0];
-      if (!file || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        const urlInput = document.querySelector(`.admin-list-img-url[data-list-idx="${listIdx}"]`);
-        if (urlInput) urlInput.value = dataUrl;
-        if (appState.commissionsData.priceLists[listIdx]) {
-          appState.commissionsData.priceLists[listIdx].referenceImage = dataUrl;
-        }
-        updateListRefImgPreview(listIdx, dataUrl);
-      };
-      reader.readAsDataURL(file);
-    }
-
     function updateListRefImgPreview(listIdx, url) {
       const box = document.getElementById(`admin-list-img-preview-${listIdx}`);
       if (!box) return;
@@ -2954,7 +2849,6 @@
       const activeSet = new Set(activeSocials.map(s => s.platform));
       countEl.textContent = activeSocials.length;
 
-      // Rellenar selector únicamente con las plataformas disponibles aún no agregadas
       const remainingPlatforms = SOCIAL_PLATFORM_ORDER.filter(id => !activeSet.has(id));
       if (remainingPlatforms.length === 0 || activeSocials.length >= SOCIAL_PLATFORM_ORDER.length) {
         selectEl.innerHTML = '<option value="">Todas las redes agregadas (7/7)</option>';
@@ -3047,11 +2941,9 @@
       showToast('Imagen de referencia eliminada de la lista', 'info');
     }
 
-    // Guardar Listas de Precios e Imágenes de Referencia
     function handleSavePricingAndImage(event) {
       event.preventDefault();
       syncPricingListsFromDOM();
-
       persistCommissionsData();
       renderCommissionsPage();
       showToast('Listas de precios e imágenes guardadas', 'success');
@@ -3117,7 +3009,6 @@
       renderAdminPricingLists();
     }
 
-    // Guardar Servicios, Pagos y Correo
     function handleSaveServicesAndContact(event) {
       event.preventDefault();
       syncContactSocialsFromDOM();
@@ -3139,7 +3030,6 @@
       showToast('Servicios, métodos de pago y contacto actualizados', 'success');
     }
 
-    // Cambiar estado de comisiones desde el panel
     function setCommissionStatus(isOpen) {
       appState.commissionsOpen = isOpen;
       persistCommissionStatus();
@@ -3163,13 +3053,9 @@
       showToast('Contraseña de administración actualizada', 'success');
     }
 
-    // ============================================================
-    // GESTIÓN DE CATEGORÍAS MÚLTIPLES EN ADMIN (CREAR, EDITAR, ELIMINAR)
-    // ============================================================
     function renderAdminCategories(selectedCatsForForm = null) {
       const listContainer = document.getElementById('admin-categories-list');
       const checkboxesContainer = document.getElementById('art-categories-checkboxes');
-
       const currentChecked = selectedCatsForForm || getSelectedFormCategories();
 
       listContainer.innerHTML = appState.categories.map((cat, idx) => `
@@ -3209,9 +3095,8 @@
     }
 
     function getSelectedFormCategories() {
-      const checked = Array.from(document.querySelectorAll('.art-category-checkbox:checked'))
+      return Array.from(document.querySelectorAll('.art-category-checkbox:checked'))
         .map(cb => cb.value);
-      return checked;
     }
 
     function startEditCategory(index) {
@@ -3267,8 +3152,6 @@
       }
 
       appState.categories[index] = newName;
-
-      // Actualizar el nombre en todas las obras que tenían asignada esa categoría
       appState.artworks = appState.artworks.map(art => ({
         ...art,
         categories: (art.categories || []).map(c => c === oldName ? newName : c)
@@ -3315,7 +3198,6 @@
       appState.categories = appState.categories.filter(c => c !== categoryName);
       const fallbackCat = appState.categories[0];
 
-      // Quitar la categoría eliminada de las obras (si queda vacía, asignar la primera disponible)
       appState.artworks = appState.artworks.map(art => {
         const remaining = (art.categories || []).filter(c => c !== categoryName);
         return {
@@ -3338,6 +3220,61 @@
       showToast(`Categoría "${categoryName}" eliminada`, 'info');
     }
 
+    function updateFormImagePreview(url) {
+      const box = document.getElementById('art-preview-box');
+      const img = document.getElementById('art-preview-img');
+      if (!box || !img) return;
+      if (url) {
+        img.src = url;
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+      } else {
+        img.src = '';
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+    }
+
+    function optimizeImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxSide = 1600;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > maxSide || height > maxSide) {
+            if (width > height) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          let quality = 0.85;
+          let outputUrl = canvas.toDataURL('image/jpeg', quality);
+
+          while (outputUrl.length > 650000 && quality > 0.45) {
+            quality -= 0.1;
+            outputUrl = canvas.toDataURL('image/jpeg', quality);
+          }
+
+          callback(outputUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     function handleImageFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -3347,26 +3284,24 @@
         return;
       }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        document.getElementById('art-url-input').value = dataUrl;
-        updateFormImagePreview(dataUrl);
-      };
-      reader.readAsDataURL(file);
+      optimizeImageFile(file, (optimizedUrl) => {
+        document.getElementById('art-url-input').value = optimizedUrl;
+        updateFormImagePreview(optimizedUrl);
+      });
     }
 
-    function updateFormImagePreview(url) {
-      const box = document.getElementById('art-preview-box');
-      const img = document.getElementById('art-preview-img');
-      if (url) {
-        img.src = url;
-        box.classList.remove('hidden');
-        box.classList.add('flex');
-      } else {
-        box.classList.add('hidden');
-        box.classList.remove('flex');
-      }
+    function handleListRefFileUpload(event, listIdx) {
+      const file = event.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+
+      optimizeImageFile(file, (dataUrl) => {
+        const urlInput = document.querySelector(`.admin-list-img-url[data-list-idx="${listIdx}"]`);
+        if (urlInput) urlInput.value = dataUrl;
+        if (appState.commissionsData.priceLists[listIdx]) {
+          appState.commissionsData.priceLists[listIdx].referenceImage = dataUrl;
+        }
+        updateListRefImgPreview(listIdx, dataUrl);
+      });
     }
 
     function handleSaveArtwork(event) {
@@ -3509,9 +3444,6 @@
       showToast('Galería de ejemplo restaurada', 'success');
     }
 
-    // ============================================================
-    // UTILIDADES (TOASTS, TECLA ESCAPE, SANITIZACIÓN HTML)
-    // ============================================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -3546,7 +3478,6 @@
         .replace(/'/g, '&#039;');
     }
 
-    // Cerrar modales con la tecla Escape
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeLightbox();
@@ -3554,12 +3485,10 @@
       }
     });
 
-    // Actualizar vista previa si el usuario pega una URL manualmente
     document.getElementById('art-url-input').addEventListener('input', (e) => {
       updateFormImagePreview(e.target.value.trim());
     });
 
-    // Iniciar aplicación al cargar
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
