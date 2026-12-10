@@ -1289,24 +1289,7 @@
         const db = fb.getFirestore(app);
         const storage = fb.getStorage ? fb.getStorage(app, config.storageBucket || undefined) : null;
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await fb.signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await fb.signInAnonymously(auth);
-        }
-
-        cloudState.db = db;
-        cloudState.auth = auth;
-        cloudState.storage = storage;
-        cloudState.user = auth.currentUser;
-        cloudState.connected = true;
-
-        if (!cloudState.user) {
-          updateFirebaseStatusUI('Error de autenticación', false);
-          return { ok: false, reason: 'No se pudo iniciar sesión anónima en Firebase.' };
-        }
-
-        updateFirebaseStatusUI('Conectado en la nube', true);
+        const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
 
         const applyRemoteSnapshotData = (remote) => {
           if (!remote || typeof remote !== 'object') return;
@@ -1333,6 +1316,7 @@
               localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, appState.adminPassword);
             }
 
+            appState.isInitialCloudLoading = false;
             renderCommissionStatus();
             renderCategoryFilters();
             renderGallery();
@@ -1348,24 +1332,47 @@
           }
         };
 
-        const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
+        // Lectura pública inmediata antes de esperar auth, para que visitantes nuevos vean tus cambios al instante
+        if (!cloudState.hasPendingLocalChanges && fb.getDoc) {
+          try {
+            const fastSnap = await fb.getDoc(docRef);
+            if (fastSnap.exists()) {
+              applyRemoteSnapshotData(fastSnap.data());
+            } else if (appState.isInitialCloudLoading) {
+              appState.isInitialCloudLoading = false;
+              renderCategoryFilters();
+              renderGallery();
+              renderCommissionsPage();
+            }
+          } catch (fastErr) {
+            console.warn('Lectura rápida inicial:', fastErr);
+          }
+        }
 
-        // Si el administrador tiene cambios locales reales pendientes de subir, subirlos primero;
-        // de lo contrario, leer inmediatamente la última versión permanente desde Firestore.
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await fb.signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await fb.signInAnonymously(auth);
+        }
+
+        cloudState.db = db;
+        cloudState.auth = auth;
+        cloudState.storage = storage;
+        cloudState.user = auth.currentUser;
+        cloudState.connected = true;
+
+        if (!cloudState.user) {
+          updateFirebaseStatusUI('Error de autenticación', false);
+          return { ok: false, reason: 'No se pudo iniciar sesión anónima en Firebase.' };
+        }
+
+        updateFirebaseStatusUI('Conectado en la nube', true);
+
+        // Si el administrador tiene cambios locales reales pendientes de subir, subirlos primero
         if (cloudState.hasPendingLocalChanges) {
           const synced = await syncStateToFirebase();
           if (synced) {
             showToast('Tus cambios locales se sincronizaron con la nube', 'success');
-          }
-        } else if (fb.getDoc) {
-          try {
-            const initialSnap = await fb.getDoc(docRef);
-            if (initialSnap.exists()) {
-              applyRemoteSnapshotData(initialSnap.data());
-            }
-          } catch (readErr) {
-            console.warn('Error leyendo versión inicial de Firestore:', readErr);
-            showToast(formatFirebaseError(readErr), 'error');
           }
         }
 
@@ -1389,6 +1396,12 @@
       } catch (err) {
         console.error('Error al inicializar Firebase:', err);
         cloudState.connected = false;
+        if (appState.isInitialCloudLoading) {
+          appState.isInitialCloudLoading = false;
+          renderCategoryFilters();
+          renderGallery();
+          renderCommissionsPage();
+        }
         updateFirebaseStatusUI('Error al conectar', false);
         return { ok: false, reason: formatFirebaseError(err) };
       }
@@ -1938,6 +1951,7 @@
       isAdminAuthenticated: false,
       currentPage: 'portfolio',
       activeAdminTab: 'gallery',
+      isInitialCloudLoading: false,
       commissionsData: JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA))
     };
 
@@ -2045,6 +2059,9 @@
         const savedPassword = localStorage.getItem(STORAGE_KEYS.ADMIN_PASSWORD);
         const savedCommData = localStorage.getItem(STORAGE_KEYS.COMMISSIONS_DATA) || localStorage.getItem(STORAGE_KEYS.LEGACY_COMMISSIONS_DATA);
 
+        const hasLocalCache = Boolean(savedArtworks || savedCommData);
+        appState.isInitialCloudLoading = !hasLocalCache;
+
         appState.categories = savedCategories ? JSON.parse(savedCategories) : [...DEFAULT_CATEGORIES];
         const parsedArtworks = savedArtworks ? JSON.parse(savedArtworks) : [...DEFAULT_ARTWORKS];
         appState.artworks = parsedArtworks.map(normalizeArtwork);
@@ -2055,16 +2072,11 @@
         if (savedCommData) {
           appState.commissionsData = normalizeCommissionsData(JSON.parse(savedCommData));
         }
-
-        // Guardar en caché local sin marcar como cambio pendiente para que un visitante nuevo
-        // siempre cargue la última versión permanente desde Firebase al conectarse.
-        localStorage.setItem(STORAGE_KEYS.ARTWORKS, JSON.stringify(appState.artworks));
-        localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(appState.categories));
-        localStorage.setItem(STORAGE_KEYS.COMMISSIONS_DATA, JSON.stringify(appState.commissionsData));
       } catch (error) {
         console.error('Error cargando datos locales:', error);
         appState.artworks = DEFAULT_ARTWORKS.map(normalizeArtwork);
         appState.categories = [...DEFAULT_CATEGORIES];
+        appState.isInitialCloudLoading = false;
       }
 
       renderCommissionStatus();
@@ -2517,6 +2529,18 @@
       const grid = document.getElementById('gallery-grid');
       const emptyState = document.getElementById('empty-gallery-state');
       const counter = document.getElementById('artwork-counter');
+
+      if (appState.isInitialCloudLoading) {
+        emptyState.classList.add('hidden');
+        counter.textContent = 'Cargando...';
+        grid.innerHTML = `
+          <div class="col-span-full py-24 flex flex-col items-center justify-center gap-3 text-lavender/70">
+            <span class="w-6 h-6 rounded-full border-2 border-lavender/30 border-t-lavender animate-spin"></span>
+            <span class="text-xs tracking-wide">Cargando portfolio de Ame Sumi...</span>
+          </div>
+        `;
+        return;
+      }
 
       const filtered = appState.selectedCategory === 'Todo'
         ? appState.artworks
