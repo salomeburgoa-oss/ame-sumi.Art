@@ -226,19 +226,23 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: radial-gradient(circle at 50% 45%, rgba(85, 60, 154, 0.24) 0%, rgba(18, 16, 26, 0.98) 52%, #09080d 100%);
+      background-color: #09080d;
+      background-image: radial-gradient(circle at 50% 45%, #23183b 0%, #12101a 52%, #09080d 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 1;
+      filter: blur(0px);
       visibility: visible;
       contain: strict;
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                  visibility 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 1.15s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #welcome-splash-screen.splash-hidden {
       opacity: 0;
+      filter: blur(14px);
       visibility: hidden;
       pointer-events: none;
     }
