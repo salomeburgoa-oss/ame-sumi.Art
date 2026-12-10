@@ -1445,7 +1445,9 @@
     }
 
     window.retryInitialCloudLoad = retryInitialCloudLoad;
-        const activeConfig = getActiveFirebaseConfig();
+
+    async function initFirebaseSync() {
+      const activeConfig = getActiveFirebaseConfig();
         const app = fb.getApps().length > 0 ? fb.getApps()[0] : fb.initializeApp(activeConfig);
         const db = fb.getFirestore(app);
         const auth = fb.getAuth(app);
@@ -2122,6 +2124,28 @@
       commissionsData: JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA))
     };
 
+    const SPLASH_MAX_WAIT_MS = 60000;
+    let splashTimeoutId = null;
+
+    function clearSplashWaitTimeout() {
+      if (splashTimeoutId !== null) {
+        clearTimeout(splashTimeoutId);
+        splashTimeoutId = null;
+      }
+    }
+
+    function armSplashWaitTimeout() {
+      clearSplashWaitTimeout();
+      splashTimeoutId = setTimeout(() => {
+        if (!appState.isInitialCloudLoading) return;
+        appState.isInitialCloudLoading = false;
+        renderCategoryFilters();
+        renderGallery();
+        renderCommissionsPage();
+        showSplashConnectionError('La conexión con la nube tardó más de 1 minuto en responder. Puedes reintentar.');
+      }, SPLASH_MAX_WAIT_MS);
+    }
+
     function normalizeArtwork(art) {
       let cats = [];
       if (Array.isArray(art.categories) && art.categories.length > 0) {
@@ -2237,24 +2261,24 @@
         appState.commissionsOpen = savedCommissions !== null ? JSON.parse(savedCommissions) : true;
         appState.adminPassword = savedPassword || 'amesumi';
 
-        if (savedCommData) {
-          appState.commissionsData = normalizeCommissionsData(JSON.parse(savedCommData));
-        }
-      } catch (error) {
-        console.error('Error cargando datos locales:', error);
-        appState.artworks = DEFAULT_ARTWORKS.map(normalizeArtwork);
-        appState.categories = [...DEFAULT_CATEGORIES];
-      }
+    function completeSplashWhenReady() {
+      if (appState.isInitialCloudLoading) return;
+      clearSplashWaitTimeout();
+      clearSplashConnectionError();
+      setSplashScreenVisible(false);
+    }
 
-      renderCommissionStatus();
-      renderCategoryFilters();
-      renderGallery();
-      renderCommissionsPage();
-
-      if (window.location.hash === '#comisiones') {
-        navigateTo('comisiones', false);
-      } else {
-        navigateTo('portfolio', false);
+    async function retryInitialCloudLoad() {
+      appState.isInitialCloudLoading = true;
+      setSplashStatusText('Reintentando conexión...');
+      clearSplashConnectionError();
+      setSplashScreenVisible(true);
+      armSplashWaitTimeout();
+      const res = await initFirebaseSync();
+      if (!res || !res.ok) {
+        clearSplashWaitTimeout();
+        appState.isInitialCloudLoading = false;
+        showSplashConnectionError((res && res.reason) || 'No se pudo conectar con Firebase. Intenta de nuevo.');
       }
     }
 
@@ -2298,10 +2322,11 @@
         navigateTo('comisiones', false);
       } else {
         navigateTo('portfolio', false);
-      }
-    });
+      // Mantener la pantalla de bienvenida cubriendo el portfolio mientras se carga Firebase
+      appState.isInitialCloudLoading = true;
+      setSplashScreenVisible(true);
+      armSplashWaitTimeout();
 
-    function persistArtworks() {
       try {
         localStorage.setItem(STORAGE_KEYS.ARTWORKS, JSON.stringify(appState.artworks));
         markLocalChangesPending();
@@ -2340,27 +2365,27 @@
 
       if (appState.commissionsOpen) {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-purple-500 shadow-glow-dot-open transition-all duration-300';
-        text.textContent = 'Comisiones abiertas';
-        text.className = 'text-lilac tracking-tight';
-        badge.classList.remove('border-red-900/50');
-        badge.classList.add('border-purple-500/30');
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500 shadow-glow-dot-closed transition-all duration-300';
-        text.textContent = 'Comisiones cerradas';
-        text.className = 'text-lavender/80 tracking-tight';
-        badge.classList.remove('border-purple-500/30');
-        badge.classList.add('border-red-900/50');
-      }
-
-      const btnOpen = document.getElementById('btn-set-commissions-open');
-      const btnClosed = document.getElementById('btn-set-commissions-closed');
-      if (btnOpen && btnClosed) {
-        if (appState.commissionsOpen) {
-          btnOpen.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 bg-purple-950/80 text-lilac border border-purple-500/50 shadow-sm transition-all';
-          btnClosed.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 text-lavender/50 hover:text-lavender transition-all';
-        } else {
-          btnClosed.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 bg-red-950/70 text-red-200 border border-red-500/40 shadow-sm transition-all';
-          btnOpen.className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-2 text-lavender/50 hover:text-lavender transition-all';
+        if (readResult.status === 'fulfilled' && readResult.value) {
+          const snap = readResult.value;
+          if (snap.exists() && !cloudState.hasPendingLocalChanges) {
+            applyRemoteSnapshotData(snap.data());
+          } else {
+            clearSplashWaitTimeout();
+            cloudState.initialDataLoaded = true;
+            appState.isInitialCloudLoading = false;
+            renderCategoryFilters();
+            renderGallery();
+            renderCommissionsPage();
+            completeSplashWhenReady();
+          }
+        } else if (readResult.status === 'rejected') {
+          clearSplashWaitTimeout();
+          console.warn('Error leyendo estado inicial desde Firestore:', readResult.reason);
+          const friendlyErr = formatFirebaseError(readResult.reason);
+          updateFirebaseStatusUI('Error de lectura en Firestore', false);
+          appState.isInitialCloudLoading = false;
+          showSplashConnectionError(friendlyErr);
+          return { ok: false, reason: friendlyErr };
         }
       }
 
@@ -2520,28 +2545,28 @@
         }
       }
 
-      renderCommissionsContactAndLock();
-    }
-
-    function extractDisplayHandle(platformId, url) {
-      const meta = AVAILABLE_SOCIAL_PLATFORMS[platformId];
-      const clean = (url || '').trim();
-      if (!clean) return meta ? meta.defaultHandle : '';
-      try {
-        const withProto = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
-        const parsed = new URL(withProto);
-        const segments = parsed.pathname.split('/').filter(Boolean);
-        if (segments.length > 0) {
-          const last = segments[segments.length - 1];
-          if (last.startsWith('@')) return last;
-          if (['instagram', 'x', 'tiktok', 'vgen', 'kofi'].includes(platformId)) {
-            return `@${last}`;
+          (error) => {
+            console.warn('Firestore pendiente de reglas de lectura/escritura:', error.code || error.message);
+            const friendlyErr = formatFirebaseError(error);
+            updateFirebaseStatusUI('Faltan permisos en Reglas de Firestore', false);
+            if (!cloudState.initialDataLoaded) {
+              clearSplashWaitTimeout();
+              appState.isInitialCloudLoading = false;
+              showSplashConnectionError(friendlyErr);
+            }
           }
-          return last;
-        }
-        return parsed.hostname.replace(/^www\./, '');
-      } catch (e) {
-        return clean.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '') || (meta ? meta.defaultHandle : '');
+        );
+
+        return { ok: true };
+      } catch (err) {
+        clearSplashWaitTimeout();
+        console.error('Error al inicializar Firebase:', err);
+        cloudState.connected = false;
+        const friendlyErr = formatFirebaseError(err);
+        updateFirebaseStatusUI('Error al conectar', false);
+        appState.isInitialCloudLoading = false;
+        showSplashConnectionError(friendlyErr);
+        return { ok: false, reason: friendlyErr };
       }
     }
 
