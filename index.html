@@ -1175,20 +1175,20 @@
     // Ruta de 6 segmentos exigida por Firestore
     const CLOUD_DOC_PATH = ['artifacts', 'ame-sumi-portfolio', 'public', 'data', 'portfolio_state', 'main'];
 
-    function parseFirebaseConfigInput(rawText) {
-      if (!rawText || !rawText.trim()) return null;
-      let cleaned = rawText.trim();
-      cleaned = cleaned.replace(/^(?:export\s+)?(?:const|let|var)\s+firebaseConfig\s*=\s*/i, '');
-      cleaned = cleaned.replace(/;\s*$/, '');
+    function markLocalChangesPending() {
+      if (cloudState.isApplyingRemote) return;
+      cloudState.hasPendingLocalChanges = true;
+      cloudState.lastLocalSaveAt = Date.now();
       try {
-        return JSON.parse(cleaned);
-      } catch (_) {
-        const jsonLike = cleaned
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'([^']*)'/g, '"$1"')
-          .replace(/,\s*([}\]])/g, '$1');
-        return JSON.parse(jsonLike);
-      }
+        localStorage.setItem(STORAGE_KEYS.PENDING_SYNC, '1');
+      } catch (_) {}
+    }
+
+    function clearLocalChangesPending() {
+      cloudState.hasPendingLocalChanges = false;
+      try {
+        localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
+      } catch (_) {}
     }
 
     function getActiveFirebaseConfig() {
@@ -1236,7 +1236,7 @@
         return 'Activa "Anónimo" en Firebase → Seguridad → Authentication → Método de acceso.';
       }
       if (code === 'permission-denied') {
-        return 'Permiso denegado en Firestore: ve a Firestore Database → Reglas, permite lectura/escritura en /artifacts/ame-sumi-portfolio/public/data/{document=**} y haz clic en Publicar.';
+        return 'Permiso denegado en Firestore: abre Firebase Console → Firestore Database → Reglas, pega allow read: if true; allow write: if request.auth != null; y haz clic en Publicar.';
       }
       if (code === 'unavailable' || code === 'failed-precondition') {
         return 'Firestore no está creado o no responde: crea Firestore Database en modo de prueba.';
@@ -1292,15 +1292,8 @@
 
         updateFirebaseStatusUI('Conectado en la nube', true);
 
-        if (cloudState.hasPendingLocalChanges) {
-          const synced = await syncStateToFirebase();
-          if (synced) {
-            showToast('Tus cambios locales se sincronizaron con la nube', 'success');
-          }
-        }
-
         const applyRemoteSnapshotData = (remote) => {
-          if (!remote) return;
+          if (!remote || typeof remote !== 'object') return;
           cloudState.isApplyingRemote = true;
           try {
             if (Array.isArray(remote.categories) && remote.categories.length > 0) {
@@ -1341,15 +1334,22 @@
 
         const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
 
-        // Lectura inmediata al entrar (crucial para visitantes nuevos en dispositivos limpios)
-        if (!cloudState.hasPendingLocalChanges && fb.getDoc) {
+        // Si el administrador tiene cambios locales reales pendientes de subir, subirlos primero;
+        // de lo contrario, leer inmediatamente la última versión permanente desde Firestore.
+        if (cloudState.hasPendingLocalChanges) {
+          const synced = await syncStateToFirebase();
+          if (synced) {
+            showToast('Tus cambios locales se sincronizaron con la nube', 'success');
+          }
+        } else if (fb.getDoc) {
           try {
             const initialSnap = await fb.getDoc(docRef);
             if (initialSnap.exists()) {
               applyRemoteSnapshotData(initialSnap.data());
             }
           } catch (readErr) {
-            console.warn('Lectura inicial de Firestore:', readErr);
+            console.warn('Error leyendo versión inicial de Firestore:', readErr);
+            showToast(formatFirebaseError(readErr), 'error');
           }
         }
 
@@ -1357,13 +1357,14 @@
           docRef,
           (snap) => {
             if (!snap.exists()) return;
-            // Evitar que una lectura retrasada desde la nube pise un guardado local reciente o pendiente
-            if (cloudState.hasPendingLocalChanges || localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1' || (Date.now() - cloudState.lastLocalSaveAt < 8000)) return;
+            // Evitar que una lectura retrasada pise una edición local recién hecha en esta sesión
+            if (cloudState.hasPendingLocalChanges || localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) === '1') return;
+            if (Date.now() - cloudState.lastLocalSaveAt < 4000) return;
             applyRemoteSnapshotData(snap.data());
           },
           (error) => {
-            console.error('Error escuchando cambios en Firebase:', error);
-            updateFirebaseStatusUI('Error de lectura en nube', false);
+            console.warn('Firestore pendiente de reglas de lectura/escritura:', error.code || error.message);
+            updateFirebaseStatusUI('Faltan permisos en Reglas de Firestore', false);
             showToast(formatFirebaseError(error), 'error');
           }
         );
@@ -1411,26 +1412,23 @@
 
     async function syncStateToFirebase() {
       if (cloudState.isApplyingRemote) return false;
-      cloudState.hasPendingLocalChanges = true;
-      cloudState.lastLocalSaveAt = Date.now();
-      try {
-        localStorage.setItem(STORAGE_KEYS.PENDING_SYNC, '1');
-      } catch (_) {}
 
       const fb = window.__AME_FIREBASE__;
-      if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) return false;
+      if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) {
+        return false;
+      }
 
       try {
-        // Limpiar cualquier base64 pesado antiguo para evitar que Firestore rechace el documento (>1MB)
+        // Evitar que una imagen base64 gigante supere el límite de 1 MB de un documento Firestore
         const sanitizeUrlForCloud = (url) => {
           const str = String(url || '');
-          if (str.startsWith('data:image/') && !str.startsWith('data:image/svg+xml') && str.length > 250000) {
+          if (str.startsWith('data:image/') && !str.startsWith('data:image/svg+xml') && str.length > 750000) {
             return '';
           }
           return str;
         };
 
-        // Evitamos arreglos anidados directos y valores undefined que Firestore rechaza
+        // Serializar arreglos anidados y limpiar valores undefined para Firestore
         const cleanedPriceLists = (appState.commissionsData.priceLists || []).map(list => ({
           id: String(list.id || ''),
           title: String(list.title || ''),
@@ -1461,18 +1459,28 @@
         const safeCategories = JSON.parse(JSON.stringify(appState.categories || []));
 
         const docRef = fb.doc(cloudState.db, ...CLOUD_DOC_PATH);
-        await fb.setDoc(docRef, {
+        const payload = {
           categories: safeCategories,
           artworks: safeArtworks,
           commissionsOpen: Boolean(appState.commissionsOpen),
           commissionsData: safeCommissionsData,
           adminPassword: String(appState.adminPassword || 'amesumi'),
           updatedAt: Date.now()
-        }, { merge: true });
-        cloudState.hasPendingLocalChanges = false;
-        try {
-          localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
-        } catch (_) {}
+        };
+
+        // Guardar reemplazando el documento completo para que eliminaciones y cambios queden permanentes
+        await fb.setDoc(docRef, payload);
+
+        // Confirmar lectura real desde Firestore para asegurar persistencia permanente
+        if (fb.getDoc) {
+          const verifySnap = await fb.getDoc(docRef);
+          if (!verifySnap.exists()) {
+            throw new Error('Firestore no confirmó el guardado permanente del documento.');
+          }
+        }
+
+        clearLocalChangesPending();
+        cloudState.lastLocalSaveAt = Date.now();
         return true;
       } catch (err) {
         console.error('Error guardando en Firebase:', err);
@@ -1527,6 +1535,8 @@
         }
         localStorage.setItem(STORAGE_KEYS.COMMISSIONS_DATA, JSON.stringify(appState.commissionsData));
       }
+
+      markLocalChangesPending();
 
       if (!cloudState.connected) {
         const initRes = await initFirebaseSync();
@@ -2030,9 +2040,11 @@
           appState.commissionsData = normalizeCommissionsData(JSON.parse(savedCommData));
         }
 
-        persistArtworks();
-        persistCategories();
-        persistCommissionsData();
+        // Guardar en caché local sin marcar como cambio pendiente para que un visitante nuevo
+        // siempre cargue la última versión permanente desde Firebase al conectarse.
+        localStorage.setItem(STORAGE_KEYS.ARTWORKS, JSON.stringify(appState.artworks));
+        localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(appState.categories));
+        localStorage.setItem(STORAGE_KEYS.COMMISSIONS_DATA, JSON.stringify(appState.commissionsData));
       } catch (error) {
         console.error('Error cargando datos locales:', error);
         appState.artworks = DEFAULT_ARTWORKS.map(normalizeArtwork);
@@ -2097,6 +2109,7 @@
     function persistArtworks() {
       try {
         localStorage.setItem(STORAGE_KEYS.ARTWORKS, JSON.stringify(appState.artworks));
+        markLocalChangesPending();
         syncStateToFirebase();
       } catch (e) {
         showToast('Error al guardar: el archivo de imagen puede ser demasiado pesado.', 'error');
@@ -2105,17 +2118,20 @@
 
     function persistCategories() {
       localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(appState.categories));
+      markLocalChangesPending();
       syncStateToFirebase();
     }
 
     function persistCommissionStatus() {
       localStorage.setItem(STORAGE_KEYS.COMMISSIONS_OPEN, JSON.stringify(appState.commissionsOpen));
+      markLocalChangesPending();
       syncStateToFirebase();
     }
 
     function persistCommissionsData() {
       try {
         localStorage.setItem(STORAGE_KEYS.COMMISSIONS_DATA, JSON.stringify(appState.commissionsData));
+        markLocalChangesPending();
         syncStateToFirebase();
       } catch (e) {
         showToast('Error al guardar: la imagen puede superar el límite local.', 'error');
@@ -3211,6 +3227,7 @@
 
       appState.adminPassword = newPass;
       localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, newPass);
+      markLocalChangesPending();
       syncStateToFirebase();
       input.value = '';
       showToast('Contraseña de administración actualizada', 'success');
