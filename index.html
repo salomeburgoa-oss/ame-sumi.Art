@@ -1219,6 +1219,22 @@
       };
     }
 
+    function parseFirebaseConfigInput(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) return null;
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        const match = text.match(/\{[\s\S]*\}/);
+        if (!match) return null;
+        const normalized = match[0]
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, '}');
+        return JSON.parse(normalized);
+      }
+    }
+
     function updateFirebaseStatusUI(statusText, isConnected) {
       const pill = document.getElementById('firebase-status-pill');
       if (!pill) return;
