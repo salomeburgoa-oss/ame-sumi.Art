@@ -361,7 +361,6 @@
             </svg>
             <span class="magic-sparkle w-1 h-1 rounded-full bg-lilac top-1/2 -left-1.5" style="--tx: -10px; --ty: -4px; --dur: 1.9s; --delay: 0.2s;"></span>
             <span class="magic-sparkle w-1.5 h-1.5 rounded-full bg-lavender top-1 -right-1.5" style="--tx: 10px; --ty: -6px; --dur: 2.1s; --delay: 0.5s;"></span>
-
             <svg class="brush-icon w-4 h-4 text-lavender flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/>
               <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
@@ -422,14 +421,12 @@
               </svg>
               <span>Instagram</span>
             </a>
-
             <a href="https://x.com/AmeSumi585" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter) de Ame Sumi" class="social-link-card flex items-center gap-2 px-3 py-2 rounded-xl bg-void border border-twilight text-xs text-lilac/85">
               <svg class="w-3.5 h-3.5 text-lavender" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
               </svg>
               <span>X (Twitter)</span>
             </a>
-
             <a href="https://www.youtube.com/@amesumi9814" target="_blank" rel="noopener noreferrer" aria-label="Canal de YouTube de Ame Sumi" class="social-link-card flex items-center gap-2 px-3 py-2 rounded-xl bg-void border border-twilight text-xs text-lilac/85">
               <svg class="w-4 h-4 text-lavender" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
@@ -627,18 +624,15 @@
             </svg>
             <span>Instagram</span>
           </a>
-
           <a href="https://x.com/AmeSumi585" target="_blank" rel="noopener noreferrer" class="social-link-card flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-void border border-twilight text-xs text-lilac/85">
             <svg class="w-3.5 h-3.5 text-lavender" viewBox="0 0 24 24" fill="currentColor">
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
             </svg>
             <span>X</span>
           </a>
-
           <button type="button" onclick="navigateTo('portfolio')" class="px-3.5 py-1.5 rounded-xl bg-twilight hover:bg-violetAccent/35 text-lilac border border-violetAccent/35 text-xs font-medium transition-colors">
             &larr; Portfolio principal
           </button>
-
           <button type="button" onclick="openAdminModal()" title="Panel privado de administración" class="p-2 rounded-lg text-lavender/35 hover:text-lavender hover:bg-void transition-all flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -756,7 +750,7 @@
             Servicios, Pagos y Contacto
           </button>
           <button type="button" onclick="switchAdminTab('security')" data-admin-tab="security" class="admin-tab-btn px-3.5 py-2 rounded-t-xl text-xs font-medium border-b-2 transition-colors whitespace-nowrap">
-            Seguridad
+            Seguridad y Nube
           </button>
         </div>
 
@@ -952,7 +946,7 @@
             </form>
           </div>
 
-          <!-- PESTAÑA 5: SEGURIDAD -->
+          <!-- PESTAÑA 5: SEGURIDAD Y NUBE -->
           <div id="admin-tab-security" class="admin-tab-panel hidden space-y-5">
             <div class="p-5 rounded-2xl bg-obsidian/70 border border-twilight flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -970,24 +964,26 @@
             <div class="p-5 rounded-2xl bg-obsidian/70 border border-violetAccent/35 space-y-4">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 class="text-sm font-semibold text-lilac">Sincronización en la Nube (Firebase)</h3>
+                  <h3 class="text-sm font-semibold text-lilac">Sincronización Global en la Nube (Firebase)</h3>
                   <p class="text-xs text-lavender/65 mt-0.5">
-                    Conecta tu proyecto de Firebase para que los cambios del panel Admin se guarden y sean visibles para todos los visitantes en cualquier dispositivo.
+                    Conecta tu proyecto de Firebase para que los cambios del panel Admin se guarden en Firestore y sean visibles internacionalmente para todos los visitantes en cualquier dispositivo.
                   </p>
                 </div>
                 <span id="firebase-status-pill" class="self-start sm:self-auto px-2.5 py-1 rounded-full text-[11px] font-medium bg-void border border-twilight text-lavender/75">
-                  Modo local (sin conectar)
+                  Conectando...
                 </span>
               </div>
+
               <div class="space-y-2">
                 <label class="block text-xs text-lavender/80">Configuración de tu app Firebase (JSON o bloque <code>firebaseConfig</code>)</label>
-                <textarea id="admin-firebase-config-input" rows="5" placeholder="Pega aquí tu configuración de Firebase" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-twilight focus:border-lavender focus:outline-none text-xs font-mono text-lilac placeholder-lavender/30"></textarea>
+                <textarea id="admin-firebase-config-input" rows="6" placeholder="Pega aquí tu configuración de Firebase" class="w-full px-3.5 py-2.5 rounded-xl bg-void border border-twilight focus:border-lavender focus:outline-none text-xs font-mono text-lilac placeholder-lavender/30"></textarea>
               </div>
+
               <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <button type="button" onclick="handleDisconnectFirebase()" class="text-xs text-red-300/80 hover:text-red-200 underline">
-                  Desconectar Firebase
+                  Restaurar configuración predeterminada
                 </button>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="handlePushLocalToCloud()" class="px-3.5 py-2 rounded-xl bg-twilight hover:bg-twilight/80 text-lilac border border-violetAccent/35 text-xs font-medium transition-colors">
                     Subir datos actuales a la nube
                   </button>
@@ -1024,9 +1020,12 @@
         if (timerEl) timerEl.textContent = '00:00';
         const splash = document.getElementById('welcome-splash-screen');
         if (splash) splash.classList.add('splash-hidden');
+
         if (document.body) {
-          const lbHidden = !document.getElementById('lightbox-modal') || document.getElementById('lightbox-modal').classList.contains('hidden');
-          const adHidden = !document.getElementById('admin-modal') || document.getElementById('admin-modal').classList.contains('hidden');
+          const lbModal = document.getElementById('lightbox-modal');
+          const adModal = document.getElementById('admin-modal');
+          const lbHidden = !lbModal || lbModal.classList.contains('hidden');
+          const adHidden = !adModal || adModal.classList.contains('hidden');
           if (lbHidden && adHidden) {
             document.body.style.overflow = '';
           }
@@ -1052,7 +1051,7 @@
 
   <!-- 8. MÓDULO FIREBASE -->
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
@@ -1060,6 +1059,7 @@
     window._AME_FIREBASE_ = {
       initializeApp,
       getApps,
+      deleteApp,
       getAuth,
       signInAnonymously,
       signInWithCustomToken,
@@ -1098,6 +1098,17 @@
       LEGACY_COMMISSIONS_DATA: 'amesumi_commissions_page_data_v1'
     };
 
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCEKb1gLL3VreRDMIbPeoW9vDT-UOmcG-8",
+      authDomain: "ame-sumi-comiciones.firebaseapp.com",
+      databaseURL: "https://ame-sumi-comiciones-default-rtdb.firebaseio.com",
+      projectId: "ame-sumi-comiciones",
+      storageBucket: "ame-sumi-comiciones.firebasestorage.app",
+      messagingSenderId: "510698431836",
+      appId: "1:510698431836:web:bf03faa11f3d764908cd99",
+      measurementId: "G-Y2LFKCLSMH"
+    };
+
     let cloudState = {
       db: null,
       auth: null,
@@ -1117,10 +1128,16 @@
       if (cloudState.isApplyingRemote) return;
       cloudState.hasPendingLocalChanges = true;
       cloudState.lastLocalSaveAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEYS.PENDING_SYNC, 'true');
+      } catch (_) {}
     }
 
     function clearLocalChangesPending() {
       cloudState.hasPendingLocalChanges = false;
+      try {
+        localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
+      } catch (_) {}
     }
 
     function formatFirebaseError(err) {
@@ -1129,37 +1146,39 @@
       if (code === 'permission-denied') return 'Faltan permisos en las reglas de Firestore.';
       if (code === 'unavailable') return 'Sin conexión a internet o servicio de nube temporalmente no disponible.';
       if (code === 'auth/configuration-not-found' || code === 'auth/operation-not-allowed') {
-        return 'Activa la autenticación anónima en la consola de Firebase.';
+        return 'Activa la autenticación anónima en la consola de Firebase (Authentication -> Sign-in method).';
+      }
+      if (code === 'auth/invalid-api-key') {
+        return 'La apiKey de Firebase no es válida. Verifica la configuración.';
       }
       return err.message || 'Error al sincronizar con Firebase.';
     }
 
     function getActiveFirebaseConfig() {
-      if (typeof _firebase_config !== 'undefined' && _firebase_config) {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         try {
-          return typeof _firebase_config === 'string' ? JSON.parse(_firebase_config) : _firebase_config;
+          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
         } catch (e) {
           console.error('Configuración global de Firebase inválida:', e);
         }
       }
+
       const saved = localStorage.getItem(STORAGE_KEYS.FIREBASE_CONFIG);
       if (saved) {
         try {
-          return JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          // Corregir automáticamente el typo histórico AlzaSy -> AIzaSy si estaba guardado en localStorage
+          if (parsed && typeof parsed.apiKey === 'string' && parsed.apiKey.startsWith('AlzaSy')) {
+            parsed.apiKey = 'AIzaSy' + parsed.apiKey.slice(6);
+            localStorage.setItem(STORAGE_KEYS.FIREBASE_CONFIG, JSON.stringify(parsed));
+          }
+          return parsed;
         } catch (e) {
           console.error('Configuración guardada de Firebase inválida:', e);
         }
       }
-      return {
-        apiKey: "AlzaSyCEKb1gLL3VreRDMIbPeoW9vDT-UOmcG-8",
-        authDomain: "ame-sumi-comiciones.firebaseapp.com",
-        databaseURL: "https://ame-sumi-comiciones-default-rtdb.firebaseio.com",
-        projectId: "ame-sumi-comiciones",
-        storageBucket: "ame-sumi-comiciones.firebasestorage.app",
-        messagingSenderId: "510698431836",
-        appId: "1:510698431836:web:bf03faa11f3d764908cd99",
-        measurementId: "G-Y2LFKCLSMH"
-      };
+
+      return { ...DEFAULT_FIREBASE_CONFIG };
     }
 
     function parseFirebaseConfigInput(rawText) {
@@ -1180,6 +1199,10 @@
 
     function updateFirebaseStatusUI(statusText, isConnected) {
       const pill = document.getElementById('firebase-status-pill');
+      const splashLabel = document.getElementById('splash-status-label');
+      if (splashLabel && isConnected) {
+        splashLabel.textContent = 'Galería sincronizada';
+      }
       if (!pill) return;
       pill.textContent = statusText;
       if (isConnected) {
@@ -1189,21 +1212,33 @@
       }
     }
 
-    async function initFirebaseSync() {
+    async function initFirebaseSync(forceReinit = false) {
       const fb = window._AME_FIREBASE_;
       if (!fb) return { ok: false, reason: 'SDK de Firebase aún cargando' };
-      try {
-        const activeConfig = getActiveFirebaseConfig();
-        const app = fb.getApps().length > 0 ? fb.getApps()[0] : fb.initializeApp(activeConfig);
-        const db = fb.getFirestore(app);
-        const auth = fb.getAuth(app);
-        const storage = fb.getStorage ? fb.getStorage(app, activeConfig?.storageBucket || undefined) : null;
-        const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
 
+      try {
         if (cloudState.unsubscribe) {
           cloudState.unsubscribe();
           cloudState.unsubscribe = null;
         }
+
+        const activeConfig = getActiveFirebaseConfig();
+        let app;
+        if (fb.getApps().length > 0) {
+          if (forceReinit && fb.deleteApp) {
+            await fb.deleteApp(fb.getApps()[0]);
+            app = fb.initializeApp(activeConfig);
+          } else {
+            app = fb.getApps()[0];
+          }
+        } else {
+          app = fb.initializeApp(activeConfig);
+        }
+
+        const db = fb.getFirestore(app);
+        const auth = fb.getAuth(app);
+        const storage = fb.getStorage ? fb.getStorage(app, activeConfig?.storageBucket || undefined) : null;
+        const docRef = fb.doc(db, ...CLOUD_DOC_PATH);
 
         const applyRemoteSnapshotData = (remote) => {
           if (!remote || typeof remote !== 'object') return;
@@ -1229,11 +1264,13 @@
               appState.adminPassword = remote.adminPassword;
               localStorage.setItem(STORAGE_KEYS.ADMIN_PASSWORD, appState.adminPassword);
             }
+
             cloudState.initialDataLoaded = true;
             renderCommissionStatus();
             renderCategoryFilters();
             renderGallery();
             renderCommissionsPage();
+
             if (appState.isAdminAuthenticated) {
               renderAdminCategories();
               renderAdminArtworksList();
@@ -1244,23 +1281,34 @@
           }
         };
 
-        const readPromise = fb.getDoc ? fb.getDoc(docRef) : Promise.resolve(null);
-        const authPromise = (typeof _initial_auth_token !== 'undefined' && _initial_auth_token)
-          ? fb.signInWithCustomToken(auth, _initial_auth_token)
-          : fb.signInAnonymously(auth);
+        // Primero autenticar (anónimamente o con token personalizado) para cumplir reglas de Firestore
+        const authResult = await (
+          typeof __initial_auth_token !== 'undefined' && __initial_auth_token
+            ? fb.signInWithCustomToken(auth, __initial_auth_token)
+            : fb.signInAnonymously(auth)
+        ).then(
+          (cred) => ({ status: 'fulfilled', value: cred }),
+          (reason) => ({ status: 'rejected', reason })
+        );
 
-        const [readResult, authResult] = await Promise.allSettled([readPromise, authPromise]);
+        cloudState.db = db;
+        cloudState.auth = auth;
+        cloudState.storage = storage;
 
         if (authResult.status === 'fulfilled') {
           cloudState.user = auth.currentUser;
           cloudState.connected = Boolean(cloudState.user);
         } else {
           console.warn('Autenticación anónima pendiente o rechazada:', authResult.reason);
+          cloudState.user = null;
+          cloudState.connected = false;
         }
 
-        cloudState.db = db;
-        cloudState.auth = auth;
-        cloudState.storage = storage;
+        // Leer estado inicial desde Firestore
+        const readResult = await (fb.getDoc ? fb.getDoc(docRef) : Promise.resolve(null)).then(
+          (snap) => ({ status: 'fulfilled', value: snap }),
+          (reason) => ({ status: 'rejected', reason })
+        );
 
         if (readResult.status === 'fulfilled' && readResult.value) {
           const snap = readResult.value;
@@ -1280,12 +1328,15 @@
         }
 
         if (cloudState.user) {
-          updateFirebaseStatusUI('Conectado en la nube', true);
+          updateFirebaseStatusUI('Conectado en la nube (Global)', true);
           if (cloudState.hasPendingLocalChanges) {
             await syncStateToFirebase();
           }
+        } else {
+          updateFirebaseStatusUI('Sin sesión de nube activa', false);
         }
 
+        // Suscripción en tiempo real para todos los visitantes internacionales
         cloudState.unsubscribe = fb.onSnapshot(
           docRef,
           (snap) => {
@@ -1312,6 +1363,7 @@
         return { ok: false, reason: friendlyErr };
       }
     }
+
     window.initFirebaseSync = initFirebaseSync;
 
     async function uploadLargePixelFileToCloud(file, folderName = 'artworks') {
@@ -1319,34 +1371,46 @@
       if (!fb || !fb.getStorage || !fb.ref || !fb.uploadBytes || !fb.getDownloadURL) {
         return null;
       }
+
       if (!cloudState.connected) {
         await initFirebaseSync();
       }
+
       const activeConfig = getActiveFirebaseConfig();
       const app = fb.getApps().length > 0 ? fb.getApps()[0] : fb.initializeApp(activeConfig);
       const auth = fb.getAuth(app);
       if (!auth.currentUser) {
         await fb.signInAnonymously(auth);
       }
+
       const storage = fb.getStorage(app, activeConfig?.storageBucket || undefined);
       const safeName = (file.name || 'imagen').replace(/[^a-zA-Z0-9._-]/g, '_');
       const storagePath = `artifacts/ame-sumi-portfolio/${folderName}/${Date.now()}_${safeName}`;
+
       const fileRef = fb.ref(storage, storagePath);
       await fb.uploadBytes(fileRef, file, {
         contentType: file.type || 'image/png'
       });
+
       return await fb.getDownloadURL(fileRef);
     }
 
     async function syncStateToFirebase() {
       if (cloudState.isApplyingRemote) return false;
       const fb = window._AME_FIREBASE_;
-      if (!fb || !cloudState.connected || !cloudState.db || !cloudState.user) {
-        return false;
+      if (!fb) return false;
+
+      if (!cloudState.connected || !cloudState.db || !cloudState.user) {
+        const initRes = await initFirebaseSync();
+        if (!initRes || !initRes.ok || !cloudState.connected || !cloudState.db || !cloudState.user) {
+          return false;
+        }
       }
+
       try {
         const sanitizeUrlForCloud = (url) => {
           const str = String(url || '');
+          // Evitar superar el límite de 1MB por documento de Firestore si hay DataURLs gigantes
           if (str.startsWith('data:image/') && !str.startsWith('data:image/svg+xml') && str.length > 750000) {
             return '';
           }
@@ -1383,6 +1447,7 @@
 
         const safeCategories = JSON.parse(JSON.stringify(appState.categories || []));
         const docRef = fb.doc(cloudState.db, ...CLOUD_DOC_PATH);
+
         const payload = {
           categories: safeCategories,
           artworks: safeArtworks,
@@ -1395,6 +1460,7 @@
         await fb.setDoc(docRef, payload);
         clearLocalChangesPending();
         cloudState.lastLocalSaveAt = Date.now();
+        updateFirebaseStatusUI('Conectado en la nube (Global)', true);
         return true;
       } catch (err) {
         console.error('Error guardando en Firebase:', err);
@@ -1413,14 +1479,14 @@
           return;
         }
         localStorage.setItem(STORAGE_KEYS.FIREBASE_CONFIG, JSON.stringify(parsed));
-        const initRes = await initFirebaseSync();
+        const initRes = await initFirebaseSync(true);
         if (!initRes || !initRes.ok) {
           showToast((initRes && initRes.reason) || 'Error al conectar con Firebase.', 'error');
           return;
         }
         const savedOk = await syncStateToFirebase();
         if (savedOk) {
-          showToast('Firebase conectado y sincronizado', 'success');
+          showToast('Firebase conectado y sincronizado globalmente', 'success');
         }
       } catch (err) {
         showToast('El formato de configuración de Firebase no es válido.', 'error');
@@ -1459,25 +1525,26 @@
           return;
         }
       }
+
       const savedOk = await syncStateToFirebase();
       if (savedOk) {
         showToast('Todos los cambios se guardaron permanentemente en la nube', 'success');
       }
     }
 
-    function handleDisconnectFirebase() {
-      if (cloudState.unsubscribe) {
-        cloudState.unsubscribe();
-        cloudState.unsubscribe = null;
-      }
-      cloudState.connected = false;
-      cloudState.db = null;
-      cloudState.user = null;
+    async function handleDisconnectFirebase() {
       localStorage.removeItem(STORAGE_KEYS.FIREBASE_CONFIG);
       const textarea = document.getElementById('admin-firebase-config-input');
-      if (textarea) textarea.value = '';
-      updateFirebaseStatusUI('Modo local (sin conectar)', false);
-      showToast('Firebase desconectado', 'info');
+      if (textarea) {
+        textarea.value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      }
+      const res = await initFirebaseSync(true);
+      if (res && res.ok) {
+        showToast('Configuración predeterminada restaurada y conectada', 'info');
+      } else {
+        updateFirebaseStatusUI('Modo local (sin conectar)', false);
+        showToast('Configuración local limpiada', 'info');
+      }
     }
 
     const MAX_FORMATS_PER_LIST = 3;
@@ -1503,12 +1570,12 @@
       },
       tiktok: {
         id: 'tiktok',
-        name: 'Tik Tok',
+        name: 'TikTok',
         placeholder: 'https://www.tiktok.com/@tu_usuario',
         defaultHandle: 'Perfil de TikTok',
         actionText: 'Enviar consulta por mensaje →',
         badgeText: 'Mensaje directo',
-        svg: `<svg class="w-4 h-4 text-lavender flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 1.88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
+        svg: `<svg class="w-4 h-4 text-lavender flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 1.88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.168 8.168 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`
       },
       discord: {
         id: 'discord',
@@ -1738,6 +1805,7 @@
         ...JSON.parse(JSON.stringify(DEFAULT_COMMISSIONS_DATA)),
         ...(raw || {})
       };
+
       const legacyRefImg = typeof merged.priceReferenceImage === 'string' ? merged.priceReferenceImage : '';
 
       if (!Array.isArray(merged.terms)) {
@@ -1820,6 +1888,11 @@
         const savedCommissions = localStorage.getItem(STORAGE_KEYS.COMMISSIONS_OPEN);
         const savedPassword = localStorage.getItem(STORAGE_KEYS.ADMIN_PASSWORD);
         const savedCommData = localStorage.getItem(STORAGE_KEYS.COMMISSIONS_DATA) || localStorage.getItem(STORAGE_KEYS.LEGACY_COMMISSIONS_DATA);
+        const pendingSync = localStorage.getItem(STORAGE_KEYS.PENDING_SYNC);
+
+        if (pendingSync === 'true') {
+          cloudState.hasPendingLocalChanges = true;
+        }
 
         appState.categories = savedCategories ? JSON.parse(savedCategories) : [...DEFAULT_CATEGORIES];
         const parsedArtworks = savedArtworks ? JSON.parse(savedArtworks) : [...DEFAULT_ARTWORKS];
@@ -1872,6 +1945,7 @@
         document.title = 'Ame Sumi - Portfolio Artístico';
         if (updateHash) history.replaceState(null, '', window.location.pathname + window.location.search);
       }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1949,6 +2023,7 @@
 
     function renderCommissionsPage() {
       const data = appState.commissionsData;
+
       const termsGrid = document.getElementById('commissions-terms-grid');
       if (termsGrid) {
         termsGrid.innerHTML = data.terms.map((term, index) => `
@@ -2043,7 +2118,9 @@
                     ${list.subtitle ? `<span class="text-xs text-lavender/65">${escapeHtml(list.subtitle)}</span>` : ''}
                   </div>
                 ` : ''}
+
                 ${referenceImageBlock}
+
                 ${formats.length === 0 ? `
                   <p class="text-xs text-lavender/50 italic py-3">Sin formatos añadidos en esta lista.</p>
                 ` : `
@@ -2221,11 +2298,13 @@
       const container = document.getElementById('category-filters');
       if (!container) return;
       const allCategories = ['Todo', ...appState.categories];
+
       container.innerHTML = allCategories.map(cat => {
         const isActive = appState.selectedCategory === cat;
         const activeClasses = isActive
           ? 'bg-violetAccent text-white border-lavender/40 shadow-glow-purple'
           : 'bg-void/90 text-lavender/75 hover:text-lilac hover:bg-twilight border-twilight';
+
         return `
           <button type="button" onclick="selectCategory('${escapeHtml(cat)}')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border whitespace-nowrap transition-all duration-200 ${activeClasses}">
             ${escapeHtml(cat)}
@@ -2264,7 +2343,7 @@
 
       emptyState.classList.add('hidden');
       grid.innerHTML = filtered.map(art => {
-        const catsText = (art.categories || []).join(' ');
+        const catsText = (art.categories || []).join(' • ');
         return `
           <article class="masonry-item artwork-card group relative rounded-2xl overflow-hidden bg-void border border-twilight/80 hover:border-lavender/50 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-glow-purple" onclick="openLightbox('${escapeHtml(art.id)}')">
             <div class="relative overflow-hidden bg-obsidian">
@@ -2282,6 +2361,7 @@
     function openLightbox(artworkId) {
       const art = appState.artworks.find(a => a.id === artworkId);
       if (!art) return;
+
       const modal = document.getElementById('lightbox-modal');
       const img = document.getElementById('lightbox-image');
       const title = document.getElementById('lightbox-title');
@@ -2291,12 +2371,13 @@
       img.src = art.imageUrl;
       img.alt = art.title;
       title.textContent = art.title;
+
       const cats = art.categories || [];
       categoriesEl.innerHTML = cats.map(c => `
         <span class="inline-block px-2.5 py-1 rounded-lg bg-twilight text-lavender text-[11px] font-medium tracking-wide">${escapeHtml(c)}</span>
       `).join('');
-      desc.textContent = art.description || 'Sin descripción adicional.';
 
+      desc.textContent = art.description || 'Sin descripción adicional.';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.body.style.overflow = 'hidden';
@@ -2353,6 +2434,7 @@
       event.preventDefault();
       const input = document.getElementById('admin-password-input').value;
       const errorEl = document.getElementById('admin-login-error');
+
       if (input === appState.adminPassword) {
         appState.isAdminAuthenticated = true;
         errorEl.classList.add('hidden');
@@ -2368,6 +2450,7 @@
       const dash = document.getElementById('admin-dashboard-view');
       dash.classList.remove('hidden');
       dash.classList.add('flex');
+
       renderCommissionStatus();
       renderAdminCategories();
       renderAdminArtworksList();
@@ -2438,12 +2521,14 @@
       const titleInputs = document.querySelectorAll('.admin-term-title-input');
       const contentAreas = document.querySelectorAll('.admin-term-textarea');
       if (!titleInputs.length) return;
+
       titleInputs.forEach(input => {
         const idx = parseInt(input.getAttribute('data-term-index'), 10);
         if (appState.commissionsData.terms[idx]) {
           appState.commissionsData.terms[idx].title = input.value.trim();
         }
       });
+
       contentAreas.forEach(area => {
         const idx = parseInt(area.getAttribute('data-term-index'), 10);
         if (appState.commissionsData.terms[idx]) {
@@ -2456,6 +2541,7 @@
       const termsFields = document.getElementById('admin-terms-fields');
       if (!termsFields) return;
       const terms = appState.commissionsData.terms || [];
+
       if (terms.length === 0) {
         termsFields.innerHTML = `
           <div class="col-span-full py-6 text-center text-xs text-lavender/50 border border-dashed border-twilight rounded-xl">
@@ -2474,7 +2560,7 @@
               &times;
             </button>
           </div>
-          <textarea data-term-index="${idx}" rows="4" placeholder="Contenido de este término o condición..." class="admin-term-textarea w-full px-3 py-2 rounded-lg bg-obsidian border border-twilight focus:border-lavender focus:outline-none text-xs text-lilac leading-relaxed resize-y">${escapeHtml(term.content)}</textarea>
+          <textarea data-term-index="${idx}" rows="4" placeholder="Contenido de este término o condición..." class="admin-term-textarea w-full px-3 py-2 rounded-lg bg-obsidian border border-twilight focus:border-lavender focus:outline-none text-xs text-lilac leading-relaxed resize-none">${escapeHtml(term.content)}</textarea>
         </div>
       `).join('');
     }
@@ -2511,6 +2597,7 @@
         const titleEl = document.querySelector(`.admin-list-title[data-list-idx="${listIdx}"]`);
         const subEl = document.querySelector(`.admin-list-subtitle[data-list-idx="${listIdx}"]`);
         const imgEl = document.querySelector(`.admin-list-img-url[data-list-idx="${listIdx}"]`);
+
         if (titleEl) list.title = titleEl.value.trim();
         if (subEl) list.subtitle = subEl.value.trim();
         if (imgEl) list.referenceImage = imgEl.value.trim();
@@ -2537,6 +2624,7 @@
       const container = document.getElementById('admin-pricing-lists-container');
       if (!container) return;
       const lists = appState.commissionsData.priceLists || [];
+
       if (lists.length === 0) {
         container.innerHTML = `
           <div class="py-8 text-center text-xs text-lavender/50 border border-dashed border-twilight rounded-2xl">
@@ -2564,6 +2652,7 @@
                   <input type="text" data-list-idx="${listIdx}" value="${escapeHtml(list.subtitle || '')}" placeholder="Ej. Tarifas base según encuadre" class="admin-list-subtitle w-full px-3 py-1.5 rounded-xl bg-obsidian border border-twilight focus:border-lavender focus:outline-none text-xs text-lilac">
                 </div>
               </div>
+
               <div class="flex items-center gap-2 self-end sm:self-center">
                 <button type="button" onclick="addFormatToList(${listIdx})" ${canAddFormat ? '' : 'disabled'} class="px-3 py-1.5 rounded-xl border text-xs font-medium transition-all ${canAddFormat ? 'bg-twilight hover:bg-violetAccent text-lilac hover:text-white border-violetAccent/40' : 'bg-obsidian text-lavender/40 border-twilight cursor-not-allowed'}">
                   + Formato (${formats.length}/${MAX_FORMATS_PER_LIST})
@@ -2672,7 +2761,7 @@
       if (url) {
         box.innerHTML = `<img src="${escapeHtml(url)}" alt="Vista previa" class="max-h-full max-w-full object-contain rounded-lg">`;
       } else {
-        box.innerHTML = '<span class="text-[11px] text-lavender/45">Sin imagen cargada para esta lista</span>';
+        box.innerHTML = `<span class="text-[11px] text-lavender/45">Sin imagen cargada para esta lista</span>`;
       }
     }
 
@@ -2790,13 +2879,16 @@
       syncPricingListsFromDOM();
       const list = appState.commissionsData.priceLists[listIdx];
       if (!list) return;
+
       if (list.formats.length >= MAX_FORMATS_PER_LIST) {
         showToast(`Máximo ${MAX_FORMATS_PER_LIST} formatos por lista.`, 'error');
         return;
       }
+
       const presetNames = ['Busto', 'Medio cuerpo', 'Cuerpo completo'];
       const usedNames = list.formats.map(f => f.name.toLowerCase());
       const suggested = presetNames.find(p => !usedNames.includes(p.toLowerCase())) || 'Nuevo formato';
+
       list.formats.push({
         id: 'fmt-' + Date.now(),
         name: suggested,
@@ -2841,6 +2933,7 @@
     function handleSaveServicesAndContact(event) {
       event.preventDefault();
       syncContactSocialsFromDOM();
+
       const willLines = document.getElementById('admin-will-draw-textarea').value
         .split('\n').map(l => l.trim()).filter(Boolean);
       const wontLines = document.getElementById('admin-wont-draw-textarea').value
@@ -2928,7 +3021,7 @@
 
       chips[index].outerHTML = `
         <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-xl bg-obsidian border border-lavender text-xs text-lilac">
-          <input type="text" id="edit-cat-inline-input-${index}" value="${escapeHtml(oldName)}" maxlength="24" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedCategory(${index});} if(event.key==='Escape'){renderAdminCategories();}" class="w-28 bg-transparent focus:outline-none text-xs text-white">
+          <input type="text" id="edit-cat-inline-input-${index}" value="${escapeHtml(oldName)}" maxlength="24" onkeydown="if(event.key==='Enter'){event.preventDefault(); saveEditedCategory(${index});} if(event.key==='Escape'){renderAdminCategories();}" class="w-28 bg-transparent focus:outline-none text-xs text-white">
           <button type="button" onclick="saveEditedCategory(${index})" class="px-1.5 py-0.5 rounded bg-violetAccent text-white text-[10px] font-medium">
             OK
           </button>
@@ -3007,6 +3100,7 @@
 
       appState.categories = appState.categories.filter(c => c !== categoryName);
       const fallbackCat = appState.categories[0];
+
       appState.artworks = appState.artworks.map(art => {
         const remaining = (art.categories || []).filter(c => c !== categoryName);
         return {
@@ -3017,9 +3111,11 @@
 
       persistCategories();
       persistArtworks();
+
       if (appState.selectedCategory === categoryName) {
         appState.selectedCategory = 'Todo';
       }
+
       renderAdminCategories();
       renderCategoryFilters();
       renderGallery();
@@ -3031,6 +3127,7 @@
       const box = document.getElementById('art-preview-box');
       const img = document.getElementById('art-preview-img');
       if (!box || !img) return;
+
       if (url) {
         img.src = url;
         box.classList.remove('hidden');
@@ -3050,6 +3147,7 @@
           const maxSide = 1600;
           let width = img.width;
           let height = img.height;
+
           if (width > maxSide || height > maxSide) {
             if (width > height) {
               height = Math.round((height * maxSide) / width);
@@ -3059,11 +3157,13 @@
               height = maxSide;
             }
           }
+
           const canvas = document.createElement('canvas');
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
+
           let quality = 0.85;
           let outputUrl = canvas.toDataURL('image/jpeg', quality);
           while (outputUrl.length > 650000 && quality > 0.45) {
@@ -3080,6 +3180,7 @@
     function handleImageFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
+
       if (!file.type.startsWith('image/')) {
         showToast('Por favor selecciona un archivo de imagen válido.', 'error');
         return;
@@ -3097,14 +3198,15 @@
           optimizeImageFile(file, (optimizedUrl) => {
             document.getElementById('art-url-input').value = optimizedUrl;
             updateFormImagePreview(optimizedUrl);
+            showToast('Imagen optimizada lista para guardar', 'info');
           });
         })
         .catch((err) => {
-          console.warn('Storage no disponible o pendiente de activar, usando respaldo local:', err);
+          console.warn('Storage no disponible o pendiente de activar, usando respaldo optimizado:', err);
           optimizeImageFile(file, (optimizedUrl) => {
             document.getElementById('art-url-input').value = optimizedUrl;
             updateFormImagePreview(optimizedUrl);
-            showToast('Guardada localmente (activa Storage en Firebase para archivos muy pesados)', 'info');
+            showToast('Imagen optimizada lista (activa Storage en Firebase para archivos muy pesados)', 'info');
           });
         });
     }
@@ -3137,7 +3239,7 @@
           });
         })
         .catch((err) => {
-          console.warn('Storage no disponible, usando respaldo local:', err);
+          console.warn('Storage no disponible, usando respaldo optimizado:', err);
           optimizeImageFile(file, (dataUrl) => {
             const urlInput = document.querySelector(`.admin-list-img-url[data-list-idx="${listIdx}"]`);
             if (urlInput) urlInput.value = dataUrl;
@@ -3211,6 +3313,7 @@
       document.getElementById('artwork-form-title').textContent = 'Editando Ilustración';
       document.getElementById('save-artwork-btn').textContent = 'Guardar cambios';
       document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
       document.getElementById('artwork-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
@@ -3291,8 +3394,8 @@
 
       toast.className = `px-4 py-2.5 rounded-xl bg-void/95 backdrop-blur-md border ${borderColor} text-xs shadow-xl transition-all duration-300 transform translate-y-2 opacity-0`;
       toast.textContent = message;
-
       container.appendChild(toast);
+
       requestAnimationFrame(() => {
         toast.classList.remove('translate-y-2', 'opacity-0');
       });
